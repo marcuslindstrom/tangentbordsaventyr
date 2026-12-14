@@ -1,0 +1,16 @@
+{
+  "name": "Percys tangentbordsäventyr",
+  "short_name": "Tangentbord",
+  "description": "Ett lekfullt skrivspel på svenska för barn som lär sig tangentbordet.",
+  "lang": "sv",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fffdf5",
+  "theme_color": "#4dabf7",
+  "icons": [
+    { "src": "ikon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "ikon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "ikon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
