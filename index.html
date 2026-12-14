@@ -3069,6 +3069,9 @@ G.fingerkoll = { judge, calibrate, keyPos, badge, camError, start, stop, open };
 const G = window.Game;
 const SAVE_KEY = 'percy-skrivspel'; // samma nyckel som kärnan sparar under
 const MAX_BYTES = 5 * 1024 * 1024;
+const PUBLIK = 'https://marcuslindstrom.github.io/tangentbordsaventyr/';
+// Inbäddad (t.ex. i claude.ai) får sidan inte ladda ner filer, så där hänvisar vi till den publika sidan.
+const embedded = (() => { try { return window.top !== window; } catch { return true; } })();
 
 const stars = save => Object.values(save.stars || {}).reduce((a, b) => a + b, 0);
 const today = () => new Date().toLocaleDateString('sv-SE');
@@ -3103,13 +3106,14 @@ function view() {
     Inget skickas till internet.</p>
     <h3>1. Spara på den här datorn</h3>
     <p>Just nu: <b>${stars(G.save)} ★</b> på ${Object.keys(G.save.stars).length} banor.</p>
-    <button class="btn fl-save" type="button">💾 Spara framsteg i en fil</button>
+    ${embedded ? `<p class="fl-msg bad">Här kan spelet inte spara filer. Öppna <a href="${PUBLIK}" target="_blank" rel="noopener">${PUBLIK}</a> och spela där i stället.</p>`
+      : '<button class="btn fl-save" type="button">💾 Spara framsteg i en fil</button>'}
     <h3>2. Läs in på den andra datorn</h3>
     <p>Öppna spelet på den andra datorn, gå hit och välj filen. Det som finns där ersätts.</p>
     <label class="btn fl-pick">📂 Välj fil <input type="file" accept=".json,application/json" hidden></label>
-    <p class="fl-msg" role="status"></p>`;
-  const msg = (t, bad) => { const m = box.querySelector('.fl-msg'); m.textContent = t; m.classList.toggle('bad', !!bad); };
-  box.querySelector('.fl-save').onclick = () => {
+    <p class="fl-msg fl-status" role="status"></p>`;
+  const msg = (t, bad) => { const m = box.querySelector('.fl-status'); m.textContent = t; m.classList.toggle('bad', !!bad); };
+  if (!embedded) box.querySelector('.fl-save').onclick = () => {
     try { exportFile(); msg('Klart! Filen ligger bland dina hämtade filer.'); }
     catch { msg('Webbläsaren lät inte spelet spara en fil här. Prova i en vanlig webbläsarflik.', true); }
   };
