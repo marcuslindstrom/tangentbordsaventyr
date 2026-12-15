@@ -1336,6 +1336,707 @@ G.on('leave', () => body.classList.remove('nv-digits', 'nv-shift'));
 
 </script>
 <script>
+// fler-banor: tre nya banor i var och en av de fem vanliga världarna.
+{
+const G = window.Game;
+const wordsOf = list => list.map(w => w[0]);
+
+// ---------- Ritblocket (f j d k s l a ö) ----------
+G.addLevel({ id: 'fb-flygplan', w: 0, name: 'Pappersflygplan', emoji: '✈️', type: 'fish', keys: 'fjdk', n: 12, speed: 60, reward: '🛩️',
+  sprites: ['✈️', '🛩️', '🪁'],
+  intro: 'Titta, pappersflygplan! Skriv bokstaven på planet så fångar jag det.',
+  end: 'Du fångade alla pappersflygplanen!' }, 'dk');
+
+G.addLevel({ id: 'fb-teckning', w: 0, name: 'Färglägg', emoji: '🖍️', type: 'erase', keys: 'fjdksl', n: 12, reward: '🐸',
+  scene: ['🐸', '🚗', '🌙', '🍎', '⭐', '🐠', '🎁', '🧁', '🚲', '🐌', '🌵', '🪁'],
+  intro: 'Suddgubben har varit här igen! Skriv bokstäverna så målar vi teckningen.' }, 'sl');
+
+const RITORD = [['kaka', '🍪'], ['lök', '🧅'], ['lada', '🛖'], ['flaska', '🍾'], ['ödla', '🦎'], ['ask', '📦'], ['kladd', '✏️']];
+G.addLevel({ id: 'fb-ritord', w: 0, name: 'Ritade saker', emoji: '✏️', type: 'word', n: 5, reward: '🦎',
+  intro: 'Percy har ritat saker i blocket. Skriv vad det är!',
+  words: RITORD, checkWords: wordsOf(RITORD) }, 'ao');
+
+// ---------- Havet (+ g h ä) ----------
+G.addLevel({ id: 'fb-havssudd', w: 1, name: 'Färg i havet', emoji: '🐚', type: 'erase', keys: 'asdfghjklö', fresh: 'ghgh', n: 12, reward: '🪸',
+  scene: ['🐠', '🐚', '🦀', '🐙', '🐬', '⚓', '🪸', '🐳', '🦑', '🐡', '⛵', '🏝️'],
+  intro: 'Suddgubben har simmat förbi och suddat i havet! Skriv bokstäverna så kommer färgen tillbaka.' }, 'gh');
+
+G.addLevel({ id: 'fb-bubblor', w: 1, name: 'Bubblor', emoji: '🫧', type: 'fish', keys: 'asdfghjklöä', fresh: 'ää', n: 14, speed: 66, many: 2, reward: '🫧',
+  sprites: ['🫧'],
+  intro: 'Jag älskar bubblor! Skriv bokstaven på bubblan så smackar jag i mig den.',
+  end: 'Mums, vilka goda bubblor!' }, 'ae');
+
+const HAVSLUCKA = [['glass', '🍦', 1], ['ägg', '🥚', 0], ['sjal', '🧣', 1], ['gädda', '🐟', 1], ['skägg', '🧔', 2],
+  ['kaka', '🍪', 0], ['flagga', '🚩', 3], ['haj', '🦈', 2], ['säl', '🦭', 1]];
+G.addLevel({ id: 'fb-havslucka', w: 1, name: 'Vågen tog en bokstav', emoji: '🌊', type: 'gap', n: 6, reward: '🧜',
+  intro: 'En våg sköljde bort en bokstav! Lyssna på ordet och skriv bokstaven som fattas.',
+  end: 'Du hittade alla bokstäver som vågen tog!',
+  words: HAVSLUCKA, checkWords: wordsOf(HAVSLUCKA) }, 'ord1');
+
+// ---------- Frukostfästningen (+ e i, r u, o t) ----------
+const PANNKAKA = [['ägg', '🥚'], ['fil', '🥛'], ['sked', '🥄'], ['is', '🧊'], ['sill', '🐟'], ['kaka', '🍪'], ['deg', '🫓'], ['glass', '🍦']];
+G.addLevel({ id: 'fb-pannkakstorn', w: 2, name: 'Pannkakstornet', emoji: '🥞', type: 'tower', n: 6, reward: '🥞',
+  intro: 'Nu staplar vi ett jättetorn! Varje ord du skriver blir en ny bit i tornet.',
+  end: 'Vilket högt torn! Flaggan sitter på toppen.',
+  words: PANNKAKA, checkWords: wordsOf(PANNKAKA) }, 'ei');
+
+const FRUKOSTTAG = ['ris', 'gurka', 'surdeg', 'kaffe', 'duk', 'kruka', 'sill'];
+G.addLevel({ id: 'fb-frukosttag', w: 2, name: 'Frukosttåget', emoji: '🚂', type: 'train', n: 5, reward: '🥒',
+  intro: 'Tut tut! Frukosttåget kommer med mat. Skriv bokstäverna på vagnarna!',
+  end: 'All frukost kom fram. Tack, Percy!',
+  words: FRUKOSTTAG, checkWords: FRUKOSTTAG }, 'ru');
+
+const FRUKOSTBORD = [['🧸', 'nallen', 'te', '🍵'], ['🐰', 'kaninen', 'gurka', '🥒'], ['🐔', 'hönan', 'frö', '🌻'], ['🐭', 'musen', 'ost', '🧀'],
+  ['🐷', 'grisen', 'kaka', '🍪'], ['🦔', 'igelkotten', 'äggröra', '🍳'], ['🐸', 'grodan', 'saft', '🧃'], ['🐻', 'björnen', 'gröt', '🥣']];
+G.addLevel({ id: 'fb-frukostbord', w: 2, name: 'Frukostbordet', emoji: '🍳', type: 'feed', n: 6, reward: '🧸',
+  intro: 'Alla har kommit till frukostbordet. Vad vill de äta? Skriv ordet!',
+  words: FRUKOSTBORD, checkWords: FRUKOSTBORD.map(w => w[2]) }, 'ord2');
+
+// ---------- Trädgårdsdjungeln (+ p y å, n m, v b c) ----------
+G.addLevel({ id: 'fb-fruktregn', w: 3, name: 'Fruktregn', emoji: '🍒', type: 'fish', keys: 'asdfghjklöeiruotpyå', fresh: 'pyåpyå', n: 14, speed: 66, many: 2, reward: '🍑',
+  sprites: ['🍐', '🍑', '🍒'],
+  intro: 'Det regnar frukt från träden! Skriv bokstaven så fångar jag frukten.',
+  end: 'Mums! Vilken fruktfest!' }, 'py');
+
+const TRADGARD = [['myra', '🐜'], ['snigel', '🐌'], ['mask', '🪱'], ['tomat', '🍅'], ['melon', '🍈'], ['pumpa', '🎃'],
+  ['humla', '🐝'], ['groda', '🐸'], ['äpple', '🍎'], ['päron', '🍐'], ['gran', '🌲']];
+G.addLevel({ id: 'fb-tradgardsord', w: 3, name: 'Trädgårdsord', emoji: '🐌', type: 'word', n: 6, reward: '🐜',
+  intro: 'I trädgården bor det många små djur och goda saker. Skriv orden!',
+  words: TRADGARD, checkWords: wordsOf(TRADGARD) }, 'nm');
+
+const BOKSTAVSJAKT = [['bi', '🐝', 0], ['banan', '🍌', 0], ['citron', '🍋', 0], ['vatten', '💧', 0], ['svamp', '🍄', 1],
+  ['blomma', '🌷', 0], ['bok', '📖', 0], ['vas', '🏺', 0], ['cykel', '🚲', 0], ['bil', '🚗', 0]];
+G.addLevel({ id: 'fb-bokstavsjakt', w: 3, name: 'Bokstavsjakten', emoji: '🔎', type: 'gap', n: 6, reward: '🦋',
+  intro: 'En apa har gömt en bokstav i varje ord! Lyssna och skriv bokstaven som saknas.',
+  end: 'Du hittade alla gömda bokstäver!',
+  words: BOKSTAVSJAKT, checkWords: wordsOf(BOKSTAVSJAKT) }, 'vbc');
+
+// ---------- Leksakslådans rymd (alla bokstäver) ----------
+const RAKET = [['raket', '🚀'], ['stjärna', '⭐'], ['måne', '🌙'], ['planet', '🪐'], ['komet', '☄️'], ['sol', '☀️'], ['robot', '🤖'], ['ufo', '🛸']];
+G.addLevel({ id: 'fb-raket', w: 4, name: 'Rymdtornet', emoji: '🛰️', type: 'tower', n: 6, reward: '🛰️',
+  intro: 'Vi bygger ett torn ända upp till stjärnorna! Varje ord blir en ny bit.',
+  end: 'Vilket högt rymdtorn! Nu kan vi titta på stjärnorna.',
+  words: RAKET, checkWords: wordsOf(RAKET) }, 'rymd');
+
+G.addLevel({ id: 'fb-leksaksregn', w: 4, name: 'Flygande leksaker', emoji: '🪀', type: 'fish', keys: 'abcdefghijklmnopqrstuvwxyzåäö', n: 16, speed: 80, many: 2, reward: '🪀',
+  sprites: ['🧸', '🪀', '🪁', '🎲'],
+  intro: 'Leksakerna svävar runt i rymden! Skriv bokstaven så fångar jag dem.',
+  end: 'Alla leksaker är tillbaka i lådan!' }, 'sudd2');
+
+const RYMDMENING = [['raketen flyger', '🚀'], ['månen är rund', '🌙'], ['hugo har en hjälm', '🦈'], ['stjärnorna blinkar', '✨'],
+  ['ufot landar', '🛸'], ['jag är en astronaut', '👩‍🚀']];
+G.addLevel({ id: 'fb-rymdmeningar', w: 4, name: 'Rymdmeningar', emoji: '🌌', type: 'word', n: 4, reward: '👩‍🚀',
+  intro: 'Nu skriver vi meningar om rymden. Kom ihåg tummen på mellanslag!',
+  words: RYMDMENING, checkWords: wordsOf(RYMDMENING) }, 'mening');
+
+// Banor vars spelsätt kommer från ett tillägg som inte laddats tas bort.
+const CORE = ['balloon', 'fish', 'word', 'feed', 'erase', 'boss'];
+G.on('ready', () => {
+  for (let i = G.LEVELS.length - 1; i >= 0; i--) {
+    const l = G.LEVELS[i];
+    if (l.id.startsWith('fb-') && !CORE.includes(l.type) && !G.MODE[l.type]) G.LEVELS.splice(i, 1);
+  }
+});
+}
+
+</script>
+<script>
+// dinodalen: världen Dinosauriedalen med spelsättet Kläck äggen.
+{
+const G = window.Game;
+const alive = S => G.S === S && G.screen === 'play';
+const later = (S, ms, fn) => setTimeout(() => alive(S) && fn(), ms);
+
+// ---------- Utseende ----------
+// The zigzag crack, as x,y points in a 100 x 130 egg. The egg halves are clipped along the same line.
+const ZIG = [[0, 62], [12, 54], [22, 66], [34, 54], [46, 68], [58, 54], [70, 66], [82, 54], [92, 64], [100, 58]];
+const pct = ZIG.map(([x, y]) => `${x}% ${(y / 1.3).toFixed(1)}%`);
+G.css(`
+#stage.w-dino { --ground: #94d82d; background: linear-gradient(#ffc078 0%, #ffe8cc 38%, #e9fac8 78%); }
+.dn-sun { position: absolute; left: 8%; top: 16px; width: 70px; height: 70px; border-radius: 50%; background: radial-gradient(#fff3bf, #ffd43b 60%); box-shadow: 0 0 0 12px rgba(255, 212, 59, .3), 0 0 0 26px rgba(255, 212, 59, .15); animation: dn-glow 4s ease-in-out infinite alternate; }
+.dn-volcano { position: absolute; right: 14%; bottom: 46px; width: min(36%, 340px); aspect-ratio: 1.55; }
+.dn-volcano::before { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, #8d6e63 0 45%, #6d4c41 55%); clip-path: polygon(0 100%, 36% 10%, 44% 14%, 56% 14%, 64% 10%, 100% 100%); }
+.dn-volcano::after { content: ""; position: absolute; inset: 0; background: linear-gradient(#ff6b6b, #ff922b); clip-path: polygon(36% 10%, 44% 14%, 56% 14%, 64% 10%, 68% 22%, 62% 20%, 60% 34%, 55% 22%, 50% 28%, 46% 21%, 42% 38%, 39% 22%, 32% 22%); }
+.dn-crater { position: absolute; left: 50%; top: 6%; width: 22%; height: 16%; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(#ffe066, rgba(255, 146, 43, 0) 70%); animation: dn-glow 2.5s ease-in-out infinite alternate; }
+.dn-smoke { position: absolute; left: 50%; top: 8%; width: 18%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(#fff, #dee2e6 70%); opacity: 0; animation: dn-puff 7s ease-out infinite; }
+.dn-hills { position: absolute; left: -5%; right: -5%; bottom: 40px; height: 34%; background: radial-gradient(ellipse 34% 100% at 18% 100%, #a9e34b 98%, transparent 100%), radial-gradient(ellipse 40% 80% at 78% 100%, #c0eb75 98%, transparent 100%); }
+.dn-far { filter: brightness(0); opacity: .16; }
+.dn-sway { transform-origin: 50% 100%; animation: dn-sway 5s ease-in-out infinite alternate; }
+.dn-walker { position: absolute; bottom: 30%; font-size: 30px; line-height: 1; animation: dn-walk 46s linear infinite; }
+.dn-walker i { display: inline-block; font-style: normal; transform: scaleX(-1); animation: dn-step .6s ease-in-out infinite alternate; }
+@keyframes dn-glow { from { opacity: .75; } to { opacity: 1; } }
+@keyframes dn-puff { 0% { transform: translate(-50%, 0) scale(.3); opacity: 0; } 15% { opacity: .85; } 100% { transform: translate(-10%, -170%) scale(2.4); opacity: 0; } }
+@keyframes dn-sway { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+@keyframes dn-walk { from { left: -8%; } to { left: 105%; } }
+@keyframes dn-step { to { transform: scaleX(-1) translateY(-4px) rotate(-4deg); } }
+
+.dn-box { position: absolute; inset: 0; z-index: 3; display: flex; align-items: center; justify-content: center; gap: 3vw; padding: 8px 16px 22px 90px; --eh: clamp(60px, 21vh, 200px); }
+.dn-tray { position: absolute; right: 14px; top: 10px; display: flex; gap: 4px; font-size: clamp(22px, 4vh, 36px); background: rgba(255, 255, 255, .6); border: 3px solid var(--ink); border-radius: 16px; padding: 2px 8px; }
+.dn-tray span { opacity: .35; filter: grayscale(1); }
+.dn-tray span.on { opacity: 1; filter: none; animation: jump .5s; }
+.dn-nest { position: relative; display: flex; justify-content: center; }
+.dn-nest::after { content: ""; position: absolute; bottom: calc(var(--eh) * -.14); width: calc(var(--eh) * 1.3); height: calc(var(--eh) * .3); border: 3px solid var(--ink); border-radius: 50%; background: repeating-linear-gradient(-25deg, #a9744f 0 6px, #8d5a2b 6px 11px); z-index: 1; }
+.dn-egg { position: relative; width: calc(var(--eh) * .77); height: var(--eh); z-index: 0; animation: dn-drop .6s ease-out; transform-origin: 50% 90%; }
+.dn-egg.wob { animation: dn-wob .35s; }
+.dn-egg.no { animation: shake .35s; }
+.dn-half { position: absolute; inset: 0; border: 4px solid var(--ink); border-radius: 50% 50% 46% 46% / 60% 60% 40% 40%; background: radial-gradient(circle at 30% 30%, var(--s) 0 7%, transparent 8%), radial-gradient(circle at 68% 22%, var(--s) 0 5%, transparent 6%), radial-gradient(circle at 60% 70%, var(--s) 0 8%, transparent 9%), radial-gradient(circle at 25% 78%, var(--s) 0 5%, transparent 6%), radial-gradient(circle at 35% 25%, #fff, var(--c) 70%); transition: transform .7s cubic-bezier(.3, 1.6, .6, 1), opacity .7s; }
+.dn-top { clip-path: polygon(0 0, 100% 0, ${[...pct].reverse().join(', ')}); }
+.dn-bot { clip-path: polygon(${pct.join(', ')}, 100% 100%, 0 100%); z-index: 2; }
+.dn-crack { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; overflow: visible; }
+.dn-crack path { fill: none; stroke: var(--ink); stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 100; transition: stroke-dashoffset .25s ease-out; }
+.dn-baby { position: absolute; left: 50%; top: 0; font-size: calc(var(--eh) * .55); line-height: 1; transform: translateX(-50%) scale(0); z-index: 1; }
+.dn-egg.hatch .dn-top { transform: translate(40%, -70%) rotate(40deg); opacity: 0; }
+.dn-egg.hatch .dn-crack { opacity: 0; }
+.dn-egg.hatch .dn-baby { animation: dn-hatch .8s .15s cubic-bezier(.3, 1.6, .6, 1) forwards; }
+.dn-word { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.dn-word .letters { padding: 0; }
+@keyframes dn-drop { from { transform: translateY(-60vh) rotate(-20deg); } 70% { transform: translateY(6px) rotate(3deg); } to { transform: none; } }
+@keyframes dn-wob { 25% { transform: rotate(-7deg); } 60% { transform: rotate(6deg); } 85% { transform: rotate(-2deg); } }
+@keyframes dn-hatch { from { transform: translateX(-50%) translateY(30%) scale(0); } 60% { transform: translateX(-50%) translateY(-40%) scale(1.15); } to { transform: translateX(-50%) translateY(-22%) scale(1); } }
+`);
+
+const deco = (e, l, t, s, cls = '') => `<span class="deco ${cls}" style="left:${l}%;top:${t}%;font-size:${s}px">${e}</span>`;
+G.SCENES.dino = '<div class="dn-sun"></div>' +
+  [[10, 44, 0], [26, 60, -30]].map(([top, dur, delay]) => `<div class="cloud" style="top:${top}%;animation-duration:${dur}s;animation-delay:${delay}s"></div>`).join('') +
+  `<div class="dn-volcano"><div class="dn-crater"></div>${[0, 1, 2, 3].map(i => `<span class="dn-smoke" style="animation-delay:${-i * 1.75}s"></span>`).join('')}</div>` +
+  '<div class="dn-hills"></div>' +
+  deco('🌴', 30, 38, 54, 'dn-far dn-sway') + deco('🌴', 52, 44, 40, 'dn-far dn-sway') + deco('🌴', 92, 40, 48, 'dn-far dn-sway') +
+  '<span class="dn-walker"><i>🦕</i></span>' + deco('🦋', 40, 14, 24, 'float') +
+  deco('🌴', 89, 44, 92, 'ground dn-sway') + deco('🌿', 80, 72, 50, 'ground dn-sway') + deco('🌿', 18, 76, 40, 'ground dn-sway') +
+  deco('🥚', 74, 86, 24, 'ground') + deco('🦴', 64, 86, 22, 'ground');
+
+// ---------- Spelsätt: Kläck äggen ----------
+const EGGS = [['#fff9db', '#ffa94d'], ['#e6fcf5', '#38d9a9'], ['#f3f0ff', '#9775fa'], ['#fff0f6', '#f783ac'], ['#e7f5ff', '#4dabf7'], ['#f4fce3', '#94d82d']];
+const BABIES = ['🦕', '🦖', '🐣', '🦕', '🦖', '🐢', '🦎', '🐊'];
+const crackPath = 'M' + ZIG.map(p => p.join(' ')).join(' L');
+const crack = n => { if (!G.save.sound) return; G.noise(.05, { vol: .35, freq: 2600 + n * 150, q: 3 }); G.tone(520 + n * 70, .07, { type: 'square', vol: .035 }); };
+const chirp = () => { if (!G.save.sound) return; G.tone(900, .12, { vol: .14, f2: 1500 }); G.tone(1100, .14, { vol: .14, f2: 1800, delay: .16 }); };
+
+function eggIn(S) {
+  const [w, pic] = S.items[S.idx], [c, s] = EGGS[S.idx % EGGS.length];
+  S.pos = 0;
+  G.stage.querySelector('.dn-nest').innerHTML = `<div class="dn-egg" style="--c:${c};--s:${s}"><div class="dn-half dn-top"></div>` +
+    `<span class="dn-baby">${S.babies[S.idx]}</span><div class="dn-half dn-bot"></div>` +
+    `<svg class="dn-crack" viewBox="0 0 100 130" preserveAspectRatio="none"><path pathLength="100" d="${crackPath}"/></svg></div>`;
+  G.stage.querySelector('.dn-word').innerHTML = `<div class="pic sm">${pic}</div><div class="letters">${[...w].map(ch => `<span>${ch.toUpperCase()}</span>`).join('')}</div>`;
+  eggMark(S); G.speak(w, false);
+}
+function eggMark(S) {
+  const len = S.items[S.idx][0].length;
+  G.stage.querySelector('.dn-crack path').style.strokeDashoffset = 100 * (1 - S.pos / len);
+  G.stage.querySelectorAll('.dn-word .letters span').forEach((el, i) => { el.classList.toggle('ok', i < S.pos); el.classList.toggle('cur', i === S.pos); });
+}
+G.MODES.dinoegg = 'Kläck äggen';
+G.MODE.dinoegg = {
+  start(S, L) {
+    S.items = G.shuffle(L.words).slice(0, L.n); S.idx = 0;
+    S.babies = G.shuffle(BABIES).concat(BABIES);
+    S.total = S.items.reduce((n, [w]) => n + w.length, 0);
+    G.layer().innerHTML = `<div class="dn-box"><div class="dn-tray">${S.items.map(() => '<span>🥚</span>').join('')}</div>` +
+      '<div class="dn-nest"></div><div class="dn-word"></div></div>';
+    eggIn(S);
+  },
+  target: S => S.items[S.idx] ? S.items[S.idx][0][S.pos] ?? null : null,
+  handle(c, S) {
+    const [w] = S.items[S.idx], egg = G.stage.querySelector('.dn-egg');
+    if (c !== w[S.pos]) { G.mistake(c); G.restart(egg, 'no'); return; }
+    S.pos++; S.done++;
+    crack(S.pos); G.restart(egg, 'wob'); G.good(); G.progress(); eggMark(S); G.hint();
+    if (S.pos < w.length) return;
+    S.lock = true;
+    later(S, 300, () => {
+      egg.classList.remove('wob'); egg.classList.add('hatch');
+      G.SFX.word(); chirp(); G.burst(...G.center(egg), 16, ['🥚', '✨', '⭐', '💛']);
+      G.speak(w); G.say(`Pip pip! ${G.pick(G.CHEERS)}`, 1500);
+    });
+    later(S, 1500, () => {
+      const slot = G.stage.querySelectorAll('.dn-tray span')[S.idx];
+      slot.textContent = S.babies[S.idx]; slot.classList.add('on');
+      if (++S.idx === S.items.length) return G.finish();
+      S.lock = false; eggIn(S); G.hint();
+    });
+  },
+  remind(now) {
+    const S = G.S, c = G.MODE.dinoegg.target(S);
+    if (now) { G.speak(S.items[S.idx][0]); return; }
+    if (c == null) return;
+    const t = `Tryck ${c.toUpperCase()} med ${G.FINGERS[G.FINGER_OF[c]][0]}`;
+    G.speak(t); G.say(t + ' 👇', 4000);
+  },
+};
+
+// ---------- Världen ----------
+const DINO = G.addWorld({ name: 'Dinosauriedalen', emoji: '🦕', color: '#ebfbee', bg: 'dino', music: {
+  bpm: 112, shift: -2, wave: 'triangle',
+  melody: ('C5 - E5 - G5 - E5 - A5 - G5 - E5 - - - F5 - A5 - G5 - E5 - D5 - E5 - C5 - - - ' +
+    'C5 C5 E5 - G5 G5 A5 - G5 - E5 - D5 - C5 - D5 - E5 - G5 - E5 D5 C5 - - - G4 - C5 -').split(' '),
+  bass: ['C3', 'A2', 'F2', 'G2', 'C3', 'C3', 'G2', 'C3'],
+  fifth: ['G3', 'E3', 'C3', 'D3', 'G3', 'G3', 'D3', 'G3'],
+} });
+
+const ABC = 'abcdefghijklmnopqrstuvwxyzåäö';
+[
+  { id: 'dino-ballong', w: DINO, name: 'Vulkanballonger', emoji: '🎈', type: 'balloon', keys: ABC, n: 14, speed: 34, many: 2, reward: '🌋',
+    intro: 'Välkommen till Dinosauriedalen! Vulkanen puffar ut ballonger. Smäll dem!' },
+  { id: 'dino-ord', w: DINO, name: 'Dino-ord', emoji: '🦴', type: 'word', n: 6, reward: '🦴',
+    intro: 'Här bor snälla dinosaurier. Titta på bilden och skriv ordet.',
+    words: [['dino', '🦕'], ['ägg', '🥚'], ['ben', '🦴'], ['sten', '🪨'], ['eld', '🔥'], ['lava', '🌋'], ['blad', '🍃'], ['palm', '🌴'], ['svans', '🦎']] },
+  { id: 'dino-agg1', w: DINO, name: 'Kläck äggen', emoji: '🥚', type: 'dinoegg', n: 5, reward: '🐣',
+    intro: 'Titta, dinoägg! Skriv ordet så spricker ägget. Vem bor där inne?',
+    end: 'Alla ägg kläcktes. Pip pip, säger dinobebisarna!',
+    words: [['ägg', '🥚'], ['bo', '🪺'], ['sol', '☀️'], ['dino', '🦕'], ['pip', '🐣'], ['mat', '🍃'], ['varm', '🔥']] },
+  { id: 'dino-fossil', w: DINO, name: 'Fossiljakt', emoji: '🦷', type: 'fish', keys: ABC, n: 14, speed: 74, many: 2, sprites: ['🦴', '🐚', '🪨', '🦷'], reward: '🦷',
+    intro: 'I dalen ligger gamla fossiler. Skriv bokstaven så hämtar jag fossilen!' },
+  { id: 'dino-mata', w: DINO, name: 'Mata dinosaurierna', emoji: '🍉', type: 'feed', n: 6, reward: '🍉',
+    intro: 'Dinosaurierna är hungriga! Titta vad de vill ha och skriv ordet.',
+    words: [['🦕', 'långhalsen', 'blad', '🍃'], ['🦖', 'lilla rex', 'melon', '🍉'], ['🐢', 'sköldpaddan', 'sallad', '🥗'], ['🦎', 'ödlan', 'äpple', '🍎'],
+      ['🐊', 'krokodilen', 'fisk', '🐟'], ['🐣', 'dinobebisen', 'gröt', '🥣'], ['🦕', 'dinomamman', 'gräs', '🌱']] },
+  { id: 'dino-sudd', w: DINO, name: 'Dinobilden', emoji: '🖍️', type: 'erase', keys: ABC, n: 12, reward: '🌴',
+    scene: ['🦕', '🦖', '🌋', '🥚', '🦴', '🌴', '🌿', '🐢', '🦎', '🐊', '🪨', '☀️'],
+    intro: 'Suddgubben har varit i Dinosauriedalen och suddat! Skriv bokstäverna så kommer färgen tillbaka.' },
+  { id: 'dino-agg2', w: DINO, name: 'Stora ägg', emoji: '🥚', type: 'dinoegg', n: 5, reward: '🦖',
+    intro: 'De här äggen är större. Orden är längre. Skriv lugnt, en bokstav i taget!',
+    end: 'Vilka fina dinobebisar! Du är en riktig dinoforskare.',
+    words: [['vulkan', '🌋'], ['fossil', '🦴'], ['ödla', '🦎'], ['krokodil', '🐊'], ['bebis', '👶'], ['skal', '🥚'], ['fjäder', '🪶'], ['dinosaurie', '🦕']] },
+  { id: 'dino-tag', w: DINO, name: 'Dinotåget', emoji: '🚂', type: 'train', n: 5, reward: '🛤️',
+    intro: 'Tut tut! Dinotåget kör genom dalen. Skriv bokstäverna så kopplas vagnarna loss!',
+    words: ['dino', 'lava', 'sten', 'ben', 'palm', 'eld', 'ägg', 'blad', 'kött'] },
+  { id: 'dino-mening', w: DINO, name: 'Dinomeningar', emoji: '💬', type: 'word', n: 4, reward: '⛏️',
+    intro: 'Nu skriver vi meningar om dinosaurier. Mellanslag gör du med tummen.',
+    words: [['dinon äter blad', '🦕'], ['ägget är stort', '🥚'], ['vulkanen ryker', '🌋'], ['jag hittar ett ben', '🦴'], ['lilla rex är glad', '🦖'], ['vi gräver fossiler', '⛏️']] },
+  { id: 'dino-trex', w: DINO, name: 'T-rex vill sova', emoji: '🦖', type: 'boss', n: 6, reward: '🌙',
+    boss: { pic: '🦖', meter: 'Sömnig', fx: '💤', lines: ['Gääsp!', 'Så mysigt...', 'Zzz...'], end: 'Stora T-rex somnade gott under sin filt. Sov gott, stora vän!' },
+    intro: 'Stora T-rex kan inte somna. Hon vill höra en vaggvisa. Skriv de mjuka orden så blir hon sömnig!',
+    words: [['sov', '😴'], ['natt', '🌙'], ['filt', '🛏️'], ['kudde', '🛌'], ['stjärna', '⭐'], ['mysig', '🤗'], ['gosa', '🧸'], ['vaggvisa', '🎵'], ['tyst', '🤫']] },
+].forEach(l => G.addLevel(l));
+}
+
+</script>
+<script>
+// cirkusen: världen Cirkusen med spelsättet Jonglera.
+{
+const G = window.Game;
+
+// ---------- Kuliss ----------
+G.css(`
+#stage.w-cirkus { --ground: #ffc078; background:
+  radial-gradient(ellipse at 50% 110%, rgba(255, 236, 153, .55), transparent 60%),
+  repeating-conic-gradient(from -90deg at 50% -40%, #e03131 0 5deg, #fff5f5 5deg 10deg); }
+.ck-top { position: absolute; left: 0; right: 0; top: 0; height: 26px; z-index: 1; background: radial-gradient(circle at 50% 0, #ffd43b 9px, transparent 10px) 0 0 / 40px 26px, #c92a2a; border-bottom: 3px solid var(--ink); }
+.ck-bunting { position: absolute; top: 18px; width: 52%; height: 60px; z-index: 1; display: flex; justify-content: space-around; pointer-events: none; }
+.ck-bunting::before { content: ""; position: absolute; left: 0; right: 0; top: -22px; height: 40px; border-bottom: 2px solid #5c3d2e; border-radius: 0 0 50% 50%; }
+.ck-bunting.l { left: -2%; } .ck-bunting.r { right: -2%; }
+.ck-bunting i { width: 22px; height: 30px; margin-top: calc(14px - 14px * var(--d)); background: var(--c); clip-path: polygon(0 0, 100% 0, 50% 100%); transform-origin: 50% 0; animation: ck-sway 2.4s ease-in-out infinite alternate; animation-delay: calc(var(--n) * -.3s); }
+@keyframes ck-sway { from { transform: rotate(-12deg); } to { transform: rotate(12deg); } }
+.ck-spot { position: absolute; top: -20px; width: 46%; height: 135%; z-index: 0; pointer-events: none; background: linear-gradient(rgba(255, 249, 196, .75), rgba(255, 249, 196, 0) 85%); clip-path: polygon(46% 0, 54% 0, 100% 100%, 0 100%); mix-blend-mode: screen; transform-origin: 50% 0; animation: ck-sweep 6s ease-in-out infinite alternate; }
+.ck-spot.l { left: -6%; } .ck-spot.r { right: -6%; animation-delay: -3s; animation-duration: 7s; }
+@keyframes ck-sweep { from { transform: rotate(-28deg); } to { transform: rotate(28deg); } }
+.ck-crowd { position: absolute; left: 0; right: 0; bottom: 34px; height: 70px; z-index: 1; display: flex; align-items: flex-end; justify-content: space-around; pointer-events: none; }
+.ck-crowd b { width: 34px; height: 46px; border-radius: 17px 17px 4px 4px; background: #3b1f4a; position: relative; animation: ck-cheer 1.6s ease-in-out infinite; animation-delay: calc(var(--n) * -.37s); }
+.ck-crowd b::before { content: ""; position: absolute; left: 6px; top: -20px; width: 22px; height: 22px; border-radius: 50%; background: #3b1f4a; }
+.ck-crowd b:nth-child(3n) { height: 38px; } .ck-crowd b:nth-child(4n+1) { background: #4c2a5e; }
+@keyframes ck-cheer { 50% { transform: translateY(-7px); } }
+#stage.w-cirkus .deco { z-index: 3; }
+`);
+const deco = (e, l, t, s, cls = '') => `<span class="deco ${cls}" style="left:${l}%;top:${t}%;font-size:${s}px">${e}</span>`;
+const flags = () => [...Array(9)].map((_, n) => `<i style="--n:${n};--d:${Math.sin(n / 8 * Math.PI).toFixed(2)};--c:${G.COLORS[n % G.COLORS.length]}"></i>`).join('');
+G.SCENES.cirkus = '<div class="ck-spot l"></div><div class="ck-spot r"></div><div class="ck-top"></div>' +
+  `<div class="ck-bunting l">${flags()}</div><div class="ck-bunting r">${flags()}</div>` +
+  `<div class="ck-crowd">${[...Array(14)].map((_, n) => `<b style="--n:${n}"></b>`).join('')}</div>` +
+  deco('✨', 22, 16, 22, 'tw') + deco('✨', 74, 22, 18, 'tw') + deco('🎩', 6, 14, 34, 'float') +
+  deco('🍿', 91, 74, 38, 'ground') + deco('🎪', 84, 60, 50, 'ground');
+
+const CIRKUS = G.addWorld({ name: 'Cirkusen', emoji: '🎪', color: '#fff0f6', bg: 'cirkus', music: {
+  bpm: 152, shift: 0, wave: 'triangle',
+  melody: ('C5 - E5 G5 - E5 G5 - A5 - G5 - E5 - - - F5 - A5 C6 - A5 C6 - B5 - A5 - G5 - - - ' +
+    'E5 F5 G5 - E5 F5 G5 - C6 - B5 - A5 - G5 - F5 - D5 - B4 - D5 - C5 - G4 - C5 - - -').split(' '),
+  bass: ['C3', 'C3', 'F2', 'G2', 'C3', 'A2', 'G2', 'C3'],
+  fifth: ['G3', 'G3', 'C3', 'D3', 'G3', 'E3', 'D3', 'G3'],
+} });
+
+// ---------- Spelsätt: Jonglera ----------
+G.css(`
+.jg-box { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.jg-clown { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); font-size: clamp(60px, 13vh, 110px); line-height: 1; z-index: 4; }
+.jg-clown.jg-wob { animation: jg-wob .5s; }
+.jg-clown.jg-yay { animation: jg-yay .45s; }
+@keyframes jg-wob { 25% { transform: translateX(-50%) rotate(-14deg); } 75% { transform: translateX(-50%) rotate(14deg); } }
+@keyframes jg-yay { 50% { transform: translateX(-50%) translateY(-14px) scale(1.08); } }
+.jg-ball { position: absolute; left: 0; top: 0; --s: clamp(54px, 10vh, 80px); width: var(--s); height: var(--s); }
+.jg-b { width: 100%; height: 100%; border-radius: 50%; border: 3px solid var(--ink); background: var(--c); position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: calc(var(--s) * .52); color: #fff; text-shadow: 0 2px 0 var(--ink), 2px 0 0 var(--ink), -2px 0 0 var(--ink), 0 -2px 0 var(--ink); box-shadow: inset -8px -8px 0 rgba(0,0,0,.15); }
+.jg-b::before { content: ""; position: absolute; inset: -20%; background: repeating-linear-gradient(90deg, transparent 0 22%, rgba(255,255,255,.35) 22% 34%); animation: spin 2s linear infinite; }
+.jg-b span { position: relative; }
+.jg-ball.first .jg-b { box-shadow: inset -8px -8px 0 rgba(0,0,0,.15), 0 0 0 5px #fff, 0 0 0 8px #ffd43b; }
+.jg-ball.miss .jg-b { animation: shake .35s; }
+.jg-ball.caught { animation: jg-catch .6s ease-in forwards; }
+@keyframes jg-catch { 30% { scale: 1.35; } 100% { scale: .2; translate: 0 -220px; opacity: 0; } }
+.jg-row { position: absolute; top: 34px; left: 50%; transform: translateX(-50%); display: flex; gap: 4px; padding: 4px 10px; min-height: 34px; border-radius: 20px; background: rgba(255,255,255,.75); border: 3px solid var(--ink); }
+.jg-row:empty { visibility: hidden; }
+.jg-row i { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--ink); background: var(--c); animation: jump .4s; }
+`);
+const honk = () => { if (!G.save.sound) return; G.tone(520, .12, { type: 'square', vol: .05, f2: 760 }); G.tone(760, .18, { type: 'square', vol: .05, delay: .12 }); };
+const boing = () => { if (!G.save.sound) return; G.tone(300, .35, { type: 'sine', vol: .12, f2: 120 }); };
+function queue(L) {
+  const pool = [...L.keys], q = [];
+  while (q.length < L.n) {
+    const c = G.pick(pool);
+    if (q.length >= 2 && q.at(-1) === c && q.at(-2) === c) continue;
+    q.push(c);
+  }
+  return q;
+}
+G.MODES.jongla = 'Jonglera';
+G.MODE.jongla = {
+  start(S, L) {
+    S.total = L.n; S.queue = queue(L);
+    G.layer().innerHTML = '<div class="jg-box"><div class="jg-row"></div><div class="jg-clown">🤡</div></div>';
+  },
+  target: S => S.movers[0] ? S.movers[0].ch : null,
+  tick(dt, t, S) {
+    const L = S.L, box = G.stage.querySelector('.jg-box');
+    if (!box) return;
+    if (S.movers.length < (L.many || 1) && S.spawned < S.total && t - S.lastSpawn > (S.spawned ? 1100 : 1800)) {
+      const ch = S.queue[S.spawned++], el = document.createElement('div');
+      el.className = 'jg-ball';
+      el.innerHTML = `<div class="jg-b" style="--c:${G.COLORS[S.spawned % G.COLORS.length]}"><span>${ch.toUpperCase()}</span></div>`;
+      box.appendChild(el); S.movers.push({ el, ch, p: 0 }); S.lastSpawn = t; G.SFX.whoosh();
+      if (S.movers.length === 1) G.speakIfQuiet(G.sayKey(ch));
+      G.hint();
+    }
+    const W = G.stage.clientWidth, H = G.stage.clientHeight, size = S.movers[0] ? S.movers[0].el.offsetWidth : 60;
+    const spread = Math.min(W * .32, 300), handY = H - size - Math.min(H * .2, 110), high = Math.max(60, handY - 60);
+    for (const m of S.movers) {
+      m.p = (m.p + dt / (L.speed || 5)) % 1;
+      const out = m.p < .55, u = out ? m.p / .55 : (m.p - .55) / .45;
+      const x0 = out ? W / 2 - spread : W / 2 + spread, x1 = out ? W / 2 + spread : W / 2 - spread;
+      const x = x0 + (x1 - x0) * u - size / 2, y = handY - (out ? high : high * .35) * 4 * u * (1 - u);
+      m.el.style.transform = `translate(${x}px, ${y}px)`;
+    }
+  },
+  handle(c, S) {
+    const m = S.movers.find(b => b.ch === c);
+    if (!m) { G.mistake(c); boing(); G.restart(G.stage.querySelector('.jg-clown'), 'jg-wob'); return; }
+    S.movers.splice(S.movers.indexOf(m), 1);
+    const [x, y] = G.center(m.el), color = m.el.querySelector('.jg-b').style.getPropertyValue('--c');
+    m.el.classList.add('caught'); setTimeout(() => m.el.remove(), 600);
+    G.burst(x, y, 8, ['⭐', '✨', '🎉']);
+    G.stage.querySelector('.jg-row').insertAdjacentHTML('beforeend', `<i style="--c:${color}"></i>`);
+    G.restart(G.stage.querySelector('.jg-clown'), 'jg-yay');
+    G.SFX.pop(S.combo); honk();
+    G.good(); S.done++; G.progress(); G.hint();
+    if (S.movers[0]) G.speakIfQuiet(G.sayKey(S.movers[0].ch));
+    if (S.done === S.total) { G.say('Ta-da! 🎪', 1500); G.finish(); }
+  },
+};
+
+// Sälen fångar bollarna i stället för Hugo.
+G.on('start', (S, L) => { if (L.seal) { const e = G.stage.querySelector('#eater span'), t = e && [...e.childNodes].find(n => n.nodeType === 3); if (t) t.nodeValue = '🦭'; } });
+
+// ---------- Banor ----------
+const ALLA = 'abcdefghijklmnopqrstuvwxyzåäö';
+[
+  { id: 'cirk-ballong', w: CIRKUS, name: 'Cirkusballonger', emoji: '🎈', type: 'balloon', keys: ALLA, n: 14, speed: 36, many: 2, reward: '🎪',
+    intro: 'Välkommen till Cirkusen! Titta, så många ballonger. Smäll dem!' },
+  { id: 'cirk-jongla1', w: CIRKUS, name: 'Jonglera', emoji: '🤹', type: 'jongla', keys: ALLA, n: 10, speed: 5, reward: '🤹',
+    intro: 'Clownen jonglerar med bollar! Skriv bokstaven på bollen så fångar du den. Ingen fara om du missar, bollen kommer tillbaka.' },
+  { id: 'cirk-ord', w: CIRKUS, name: 'Cirkusord', emoji: '🤡', type: 'word', n: 6, reward: '🤡',
+    intro: 'Här är saker från cirkusen. Titta på bilden och skriv ordet.',
+    words: [['clown', '🤡'], ['tält', '🎪'], ['boll', '⚽'], ['säl', '🦭'], ['hatt', '🎩'], ['trumma', '🥁'], ['lejon', '🦁'], ['häst', '🐴'], ['näsa', '🔴']] },
+  { id: 'cirk-sal', w: CIRKUS, name: 'Sälen fångar', emoji: '🦭', type: 'fish', keys: ALLA, n: 14, speed: 74, many: 2, seal: true, sprites: ['⚽', '🏀', '🏐', '🎾'], reward: '🦭',
+    intro: 'Sälen vill fånga bollar på nosen! Skriv bokstaven på bollen så fångar sälen den.' },
+  { id: 'cirk-mata', w: CIRKUS, name: 'Mata cirkusdjuren', emoji: '🐘', type: 'feed', n: 6, reward: '🐘',
+    intro: 'Cirkusdjuren har jobbat hårt. Nu är de hungriga! Vad vill de ha?',
+    words: [['🦭', 'sälen', 'fisk', '🐟'], ['🐘', 'elefanten', 'jordnötter', '🥜'], ['🦁', 'lejonet', 'kött', '🍖'], ['🐴', 'ponnyn', 'hö', '🌾'],
+      ['🐒', 'apan', 'banan', '🍌'], ['🤡', 'clownen', 'popcorn', '🍿'], ['🐻', 'björnen', 'honung', '🍯']] },
+  { id: 'cirk-jongla2', w: CIRKUS, name: 'Två bollar', emoji: '🤹', type: 'jongla', keys: ALLA, n: 14, speed: 6, many: 2, reward: '🎯',
+    intro: 'Nu jonglerar clownen med två bollar! Fånga bollen som lyser först.' },
+  { id: 'cirk-sudd', w: CIRKUS, name: 'Cirkusbilden', emoji: '🖍️', type: 'erase', keys: ALLA, n: 14, reward: '🎠',
+    scene: ['🎪', '🤡', '🤹', '🦭', '🐘', '🦁', '🎠', '🍿', '🎈', '🎩', '🐴', '🎡', '🥁', '🎺'],
+    intro: 'Oj, Suddgubben har suddat bort färgen från cirkusen! Skriv bokstäverna så kommer färgen tillbaka.' },
+  { id: 'cirk-langa', w: CIRKUS, name: 'Långa cirkusord', emoji: '🎺', type: 'word', n: 6, reward: '🎺',
+    intro: 'Nu blir orden längre. Ta det lugnt, en bokstav i taget!',
+    words: [['akrobat', '🤸'], ['popcorn', '🍿'], ['trollkarl', '🧙'], ['elefant', '🐘'], ['ballong', '🎈'], ['trumpet', '🎺'],
+      ['karusell', '🎠'], ['jonglör', '🤹'], ['sockervadd', '🍭'], ['cirkustält', '🎪']] },
+  { id: 'cirk-mening', w: CIRKUS, name: 'Cirkusmeningar', emoji: '💬', type: 'word', n: 4, reward: '🎟️',
+    intro: 'Nu skriver vi hela meningar om cirkusen. Glöm inte mellanslag med tummen!',
+    words: [['clownen är glad', '🤡'], ['sälen har en boll', '🦭'], ['jag äter popcorn', '🍿'], ['lejonet hoppar', '🦁'], ['vi går på cirkus', '🎪'], ['elefanten dansar', '🐘']] },
+  { id: 'cirk-clown', w: CIRKUS, name: 'Den ledsna clownen', emoji: '🤡', type: 'boss', n: 6, reward: '🎭',
+    boss: { pic: '🤡', grey: true, meter: 'Glad', fx: '🎈', lines: ['Hihi!', 'Det kittlas!', 'Jag ler igen!', 'Mer, mer!'],
+      end: 'Clownen skrattar igen! Hela cirkusen klappar händerna för dig, Percy!' },
+    intro: 'Clownen Klumpe är ledsen och grå. Han har glömt hur man skrattar. Skriv glada ord så blir han glad igen!',
+    words: [['skratt', '😂'], ['kram', '🤗'], ['glass', '🍦'], ['ballong', '🎈'], ['vän', '🧡'], ['dans', '💃'], ['kul', '🥳'], ['sol', '☀️']] },
+].forEach(l => G.addLevel(l));
+}
+
+</script>
+<script>
+// sagoskogen: sista världen Sagoskogen med spelsättet Lyktstigen.
+{
+const G = window.Game;
+const alive = S => G.S === S && G.screen === 'play';
+
+// ---------- Kuliss ----------
+const deco = (e, l, t, s, cls = '') => `<span class="deco ${cls}" style="left:${l}%;top:${t}%;font-size:${s}px">${e}</span>`;
+const flies = [...Array(16)].map((_, i) =>
+  `<span class="sk-fly" style="left:${(i * 37) % 94 + 3}%;top:${(i * 23) % 60 + 12}%;animation-duration:${9 + i % 5 * 2}s,${1.6 + i % 4 * .5}s;animation-delay:${-i * 1.3}s,${-i * .7}s"></span>`).join('');
+G.SCENES.skog = '<div class="sk-sky"></div><div class="sk-moon"></div>' +
+  '<div class="sk-trees sk-far"></div><div class="sk-mist"></div><div class="sk-trees sk-mid"></div>' + flies +
+  '<div class="sk-trees sk-near"></div>' +
+  deco('🦉', 6, 14, 34, 'float') + deco('🛖', 84, 58, 70, 'ground sk-house') + deco('🍄', 3, 80, 34, 'ground') +
+  deco('🍄', 74, 84, 24, 'ground') + deco('🍄', 95, 82, 28, 'ground') + deco('🧌', 64, 74, 38, 'ground sk-troll') +
+  deco('🦔', 30, 84, 24, 'ground') + deco('✨', 46, 10, 18, 'tw');
+
+const trees = (c, w) => `conic-gradient(from 150deg at 50% 0, ${c} 60deg, transparent 0) 0 100% / ${w}px 100% repeat-x,` +
+  `conic-gradient(from 155deg at 50% 18%, ${c} 50deg, transparent 0) ${w / 2}px 100% / ${w * 1.6}px 100% repeat-x`;
+G.css(`
+#stage.w-skog { --ground: #2f5d3a; background: linear-gradient(#241b47, #4d3770 38%, #a8678a 72%, #f0a77e); }
+#stage.w-skog .deco.ground { filter: drop-shadow(0 3px 0 rgba(0,0,0,.25)); }
+.sk-sky { position: absolute; inset: 0 0 50% 0; pointer-events: none;
+  background: radial-gradient(circle, #fff 1px, transparent 2px) 0 0 / 53px 41px, radial-gradient(circle, #ffe9a8 1px, transparent 2px) 19px 13px / 89px 67px;
+  animation: twinkle 3s ease-in-out infinite alternate; opacity: .8; }
+.sk-moon { position: absolute; right: 22%; top: 16px; width: 46px; height: 46px; border-radius: 50%; box-shadow: 12px 6px 0 0 #fff3bf; filter: drop-shadow(0 0 12px #fff3bf); pointer-events: none; }
+.sk-trees { position: absolute; left: -10%; right: -10%; bottom: 0; pointer-events: none; animation: sk-sway linear infinite alternate; }
+.sk-far { height: 58%; background: ${trees('#5e4a86', 46)}; opacity: .75; animation-duration: 26s; }
+.sk-mid { height: 44%; background: ${trees('#3b2f5e', 70)}; animation-duration: 18s; }
+.sk-near { height: 30%; background: ${trees('#1f3b2b', 104)}; z-index: 1; animation-duration: 12s; }
+.sk-mist { position: absolute; left: -20%; right: -20%; bottom: 22%; height: 60px; pointer-events: none; border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(255,240,255,.35), transparent 70%); animation: sk-mist 14s ease-in-out infinite alternate; }
+.sk-fly { position: absolute; width: 7px; height: 7px; border-radius: 50%; background: #fff59d; pointer-events: none; z-index: 1;
+  box-shadow: 0 0 6px 3px rgba(255, 236, 120, .8), 0 0 18px 8px rgba(255, 220, 90, .35); animation-name: sk-fly, sk-blink; animation-timing-function: ease-in-out; animation-iteration-count: infinite; animation-direction: normal, alternate; }
+.sk-house { animation: sk-glow 3s ease-in-out infinite alternate; }
+.sk-troll { animation: bob 2.6s ease-in-out infinite; }
+@keyframes sk-sway { to { transform: translateX(4%); } }
+@keyframes sk-mist { to { transform: translateX(10%) scaleY(1.3); } }
+@keyframes sk-fly { 25% { transform: translate(40px, -30px); } 50% { transform: translate(10px, -60px); } 75% { transform: translate(-35px, -20px); } }
+@keyframes sk-blink { from { opacity: .15; } to { opacity: 1; } }
+@keyframes sk-glow { to { filter: drop-shadow(0 0 14px #ffd43b); } }
+
+/* Lyktstigen */
+.lk-box { position: absolute; inset: 0; z-index: 3; }
+.lk-dark { position: absolute; inset: 0; background: radial-gradient(circle at 50% 60%, rgba(10,8,30,.35), rgba(10,8,30,.85)); transition: opacity 1s; pointer-events: none; }
+.lk-path { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.lk-path path { fill: none; stroke: #c9a66b; stroke-width: 6; stroke-linecap: round; stroke-dasharray: 2 4; vector-effect: non-scaling-stroke; opacity: .7; }
+.lk-lamp { position: absolute; transform: translate(-50%, -100%); display: flex; flex-direction: column; align-items: center; transition: filter .5s; filter: grayscale(1) brightness(.55); }
+.lk-lamp i { font-style: normal; font-size: clamp(28px, 7vh, 56px); line-height: 1; }
+.lk-lamp b { margin-top: 2px; min-width: clamp(30px, 5vh, 44px); height: clamp(30px, 5vh, 44px); display: flex; align-items: center; justify-content: center;
+  background: #fff; color: var(--ink); border: 3px solid var(--ink); border-radius: 12px; font-size: clamp(20px, 3.6vh, 32px); }
+.lk-lamp.sp b { min-width: clamp(54px, 9vh, 80px); font-size: clamp(12px, 2vh, 16px); }
+.lk-lamp.cur { filter: grayscale(.4) brightness(.9); animation: bob 1.2s ease-in-out infinite; }
+.lk-lamp.cur b { box-shadow: 0 0 0 4px #ffd43b; }
+.lk-lamp.lit { filter: none; }
+.lk-lamp.lit i { animation: lk-lit .6s ease-out, lk-flame 1.8s ease-in-out .6s infinite alternate; }
+.lk-lamp.lit b { background: #fff3bf; }
+.lk-lamp.lk-no b { animation: shake .3s; background: #ffc9c9; }
+.lk-pic { position: absolute; right: 6%; top: 8%; font-size: clamp(40px, 12vh, 100px); opacity: 0; transform: scale(.3); transition: opacity .5s, transform .5s cubic-bezier(.3,1.6,.5,1); }
+.lk-pic.show { opacity: 1; transform: none; filter: drop-shadow(0 0 16px #ffe066); }
+.lk-word { position: absolute; left: 50%; top: 6%; transform: translateX(-50%); font-size: clamp(20px, 4vh, 34px); font-weight: bold; color: #fff3bf; letter-spacing: 3px; text-shadow: 0 2px 0 var(--ink); }
+@keyframes lk-lit { 0% { transform: scale(.6); } 60% { transform: scale(1.35); } }
+@keyframes lk-flame { from { filter: drop-shadow(0 0 6px #ffd43b); } to { filter: drop-shadow(0 0 20px #ff922b); } }
+`);
+
+// ---------- Spelsätt: Lyktstigen ----------
+// Varje rätt bokstav tänder en lykta längs stigen; när ordet är klart dyker en sagofigur upp och skogen ljusnar.
+const SCALE = [523, 587, 659, 784, 880, 1047, 1175, 1319];
+function lkDraw(S) {
+  const it = S.items[S.idx], k = it.text.length;
+  S.pos = 0;
+  const pts = [...it.text].map((_, i) => {
+    const x = k === 1 ? 50 : 17 + i * 66 / (k - 1);
+    return [x, 66 + Math.sin(i * 1.3 + S.idx) * 12];
+  });
+  const d = 'M 2 80 ' + pts.map(([x, y]) => `L ${x} ${y}`).join(' ') + ' L 98 70';
+  G.layer().innerHTML = `<div class="lk-box"><div class="lk-dark"></div>` +
+    `<svg class="lk-path" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="${d}"/></svg>` +
+    `<div class="lk-word">${it.text.toUpperCase()}</div><div class="lk-pic">${it.pic}</div>` +
+    [...it.text].map((c, i) => `<div class="lk-lamp${c === ' ' ? ' sp' : ''}" style="left:${pts[i][0]}%;top:${pts[i][1]}%"><i>🏮</i><b>${c === ' ' ? 'mellanslag' : c.toUpperCase()}</b></div>`).join('') +
+    `</div>`;
+  lkMark(S); G.speak(it.say || it.text, false);
+}
+function lkMark(S) {
+  G.stage.querySelectorAll('.lk-lamp').forEach((el, i) => { el.classList.toggle('lit', i < S.pos); el.classList.toggle('cur', i === S.pos); });
+  const dark = G.stage.querySelector('.lk-dark');
+  if (dark) dark.style.opacity = 1 - S.done / S.total;
+}
+G.MODES.lykta = 'Lyktstigen';
+G.MODE.lykta = {
+  start(S, L) {
+    S.items = G.shuffle(L.words).slice(0, L.n).map(([text, pic, say]) => ({ text, pic, say }));
+    S.total = S.items.reduce((n, it) => n + it.text.length, 0);
+    S.idx = 0; lkDraw(S);
+  },
+  target(S) { const it = S.items[S.idx]; return it ? it.text[S.pos] ?? null : null; },
+  handle(c, S) {
+    const it = S.items[S.idx], lamps = G.stage.querySelectorAll('.lk-lamp');
+    if (c !== it.text[S.pos]) { G.mistake(c); G.restart(lamps[S.pos], 'lk-no'); return; }
+    const [x, y] = G.center(lamps[S.pos]);
+    if (G.save.sound) { const f = SCALE[S.pos % SCALE.length]; G.tone(f, .5, { type: 'sine', vol: .12 }); G.tone(f * 2, .3, { type: 'triangle', vol: .03, delay: .06 }); }
+    G.burst(x, y - 30, 4, ['✨', '💛']);
+    S.pos++; S.done++; G.good(); G.progress(); lkMark(S); G.hint();
+    if (S.pos < it.text.length) return;
+    S.lock = true; G.SFX.word();
+    const pic = G.stage.querySelector('.lk-pic'), [px, py] = G.center(pic);
+    pic.classList.add('show'); G.burst(px, py, 14, ['✨', '🌟', '💫', it.pic]);
+    G.say(`${G.cap(it.text)}! ${it.pic}`, 1500); G.speak(it.text);
+    setTimeout(() => {
+      if (!alive(S)) return;
+      S.lock = false; S.idx++;
+      if (S.idx < S.items.length) { lkDraw(S); G.hint(); } else G.finish();
+    }, 1700);
+  },
+  remind(now) {
+    const S = G.S, it = S.items[S.idx], c = this.target(S);
+    if (now && it) { G.speak(it.text); G.say(`${it.text.toUpperCase()} ${it.pic}`, 3000); return; }
+    if (c == null) return;
+    const f = G.FINGER_OF[c], t = c === ' ' ? 'Tryck på mellanslag med tummen' : `Tryck ${c.toUpperCase()} med ${G.FINGERS[f][0]}`;
+    G.speak(t); G.say(t + ' 👇', 4000);
+  },
+};
+
+// ---------- Världen ----------
+const SKOG = G.addWorld({ name: 'Sagoskogen', emoji: '🍄', color: '#e5dbff', bg: 'skog', music: {
+  bpm: 84, shift: -2, wave: 'sine',
+  melody: ('A4 - C5 - E5 - - - D5 - C5 - B4 - - - C5 - E5 - A5 - G5 - E5 - - - - - - - ' +
+    'F5 - E5 - D5 - - - E5 - C5 - A4 - - - B4 - C5 - D5 - B4 - A4 - - - - - - -').split(' '),
+  bass: ['A2', 'G2', 'A2', 'E2', 'F2', 'A2', 'G2', 'A2'],
+  fifth: ['E3', 'D3', 'E3', 'B2', 'C3', 'E3', 'D3', 'E3'],
+} });
+// Shift-tangenterna syns i Sagoskogens banor med stora bokstäver och punkt.
+G.on('start', (S, L) => { if (L.w === SKOG && G.MODE[L.type] && G.MODE[L.type].raw) document.body.classList.add('nv-shift'); });
+
+// ---------- Banor ----------
+[
+  { id: 'skog-eldflugor', w: SKOG, name: 'Eldflugor', emoji: '🎈', type: 'balloon', keys: 'abcdefghijklmnopqrstuvwxyzåäö', n: 14, speed: 34, many: 2, reward: '🍄',
+    intro: 'Välkommen till Sagoskogen! Här kan du alla bokstäver. Smäll ballongerna innan eldflugorna somnar!' },
+  { id: 'skog-lykta', w: SKOG, name: 'Lyktstigen', emoji: '🏮', type: 'lykta', n: 4, reward: '🏮',
+    intro: 'Det är mörkt i skogen. Varje bokstav du skriver tänder en lykta på stigen. Vem bor vid stigen?',
+    words: [['uggla', '🦉'], ['räv', '🦊'], ['troll', '🧌'], ['hare', '🐇'], ['ekorre', '🐿️'], ['igelkott', '🦔']] },
+  { id: 'skog-ord', w: SKOG, name: 'Skogens ord', emoji: '🌲', type: 'word', n: 6, reward: '🌲',
+    intro: 'Skriv orden från skogen! Titta på bilden.',
+    words: [['svamp', '🍄'], ['gran', '🌲'], ['stuga', '🛖'], ['mossa', '🌿'], ['kotte', '🌰'], ['måne', '🌙'], ['sten', '🪨'], ['bär', '🫐'], ['löv', '🍂']] },
+  { id: 'skog-namn', w: SKOG, name: 'Sagofigurer', emoji: '👑', type: 'nvtext', n: 5, reward: '📕',
+    intro: 'I sagorna bor många kända figurer. Namn börjar med stor bokstav. Håll Shift med lillfingret!',
+    words: [['Pippi', '👧'], ['Emil', '👦'], ['Ronja', '🏹'], ['Askungen', '👠'], ['Rödluvan', '🧣'], ['Karlsson', '🚁'], ['Mumin', '🦛']] },
+  { id: 'skog-mata', w: SKOG, name: 'Kvällsmat', emoji: '🫐', type: 'feed', n: 6, reward: '🫐',
+    intro: 'Skogens djur vill ha kvällsmat. Vad vill de äta?',
+    words: [['🧌', 'trollet', 'bär', '🫐'], ['🐿️', 'ekorren', 'kotte', '🌰'], ['🦔', 'igelkotten', 'äpple', '🍎'], ['🐻', 'björnen', 'honung', '🍯'],
+      ['🐇', 'haren', 'morot', '🥕'], ['🎅', 'tomten', 'gröt', '🥣'], ['🦌', 'älgen', 'gräs', '🌿']] },
+  { id: 'skog-lykta2', w: SKOG, name: 'Tomtestigen', emoji: '🏮', type: 'lykta', n: 4, reward: '🕯️',
+    intro: 'Tomtarna har tappat bort vägen hem. Tänd lyktorna, så hittar de hem! Mellanslag är också en lykta.',
+    words: [['liten tomte', '🎅'], ['god natt', '🌙'], ['blå svamp', '🍄'], ['glad uggla', '🦉'], ['röd stuga', '🛖'], ['små troll', '🧌']] },
+  { id: 'skog-sudd', w: SKOG, name: 'Sagobilden', emoji: '🖍️', type: 'erase', keys: 'abcdefghijklmnopqrstuvwxyzåäö', n: 12, reward: '🦉',
+    scene: ['🌲', '🍄', '🦉', '🛖', '🧌', '🌙', '🦔', '🦊', '🐿️', '🌟', '🍂', '🫐'],
+    intro: 'Suddgubben har varit i Sagoskogen och suddat sagobilden! Skriv bokstäverna så kommer färgerna tillbaka.',
+    end: 'Sagobilden har fått alla färger igen. Vad fint det blev!' },
+  { id: 'skog-mening', w: SKOG, name: 'Saga', emoji: '📜', type: 'nvtext', n: 4, reward: '🪶',
+    intro: 'Nu skriver vi en saga! En mening börjar med stor bokstav och slutar med punkt.',
+    words: [['Det var en gång.', '📖'], ['Ett troll bodde i skogen.', '🧌'], ['Ugglan sa hoo.', '🦉'], ['Tomten var glad.', '🎅'], ['Svampen var röd.', '🍄']] },
+  { id: 'skog-lykta3', w: SKOG, name: 'Vägen till stugan', emoji: '🛖', type: 'lykta', n: 4, reward: '🗝️',
+    intro: 'Långt in i skogen ligger en liten stuga. Tänd hela vägen dit!',
+    words: [['eldfluga', '✨'], ['trollkarl', '🧙'], ['blåbär', '🫐'], ['fjäril', '🦋'], ['sagobok', '📖'], ['nyckelpiga', '🐞'], ['vattenfall', '💧']] },
+  { id: 'skog-trollet', w: SKOG, name: 'Jättetrollet', emoji: '🧌', type: 'nvboss', n: 5, reward: '🏆',
+    boss: { pic: '🧌', meter: 'Sömnig', fx: '💤', lines: ['Gääsp! Mer saga!', 'Åh, vad fint...', 'Zzz... en till...'],
+      end: 'Jättetrollet somnade med ett leende. Grattis Percy, du har klarat hela spelet! Du kan skriva alla bokstäver, stora bokstäver och hela meningar. Hugo är så stolt över dig!' },
+    intro: 'Jättetrollet kan inte somna. Det vill höra en godnattsaga! Skriv sagan, mening för mening.',
+    words: [['Det var en gång.', '📖'], ['En liten tomte.', '🎅'], ['Han bodde i en stuga.', '🛖'], ['Ugglan sa god natt.', '🦉'], ['Sov gott, troll.', '😴'], ['Snipp snapp slut.', '✂️']] },
+].forEach(l => G.addLevel(l));
+}
+
+</script>
+<script>
+// fler-extra: fler banor i Slottet, Siffervärlden och Julvärlden, plus extravärlden Sommarlovet.
+{
+const G = window.Game;
+const world = name => G.WORLDS.findIndex(w => w.name === name);
+const beforeBoss = (bossId, levels) => levels.forEach(l => {
+  const bi = G.LEVELS.findIndex(x => x.id === bossId);
+  if (bi < 1) { console.warn('fler-extra: hittar inte', bossId); return; }
+  G.addLevel(l, G.LEVELS[bi - 1].id);
+});
+const many = (e, k) => `<div class="nv-many">${e.repeat(k)}</div>`;
+const sum = (a, b) => [String(a + b), `<div class="nv-sum">${a} + ${b}</div>`, `Hur mycket är ${a} plus ${b}?`];
+
+// ---------- Slottet ----------
+const SLOTT = world('Slottet');
+if (SLOTT >= 0) beforeBoss('nv-drakkung', [
+  { id: 'fx-fragor', w: SLOTT, name: 'Frågor', emoji: '❓', type: 'nvtext', n: 4, reward: '🗝️',
+    intro: 'När man frågar något sätter man ett frågetecken sist. Håll Shift och tryck på tangenten bredvid nollan.',
+    words: [['Vem är du?', '🤔'], ['Är du glad?', '😀'], ['Var bor du?', '🏠'], ['Vill du bada?', '🏊'], ['Har du en katt?', '🐱'], ['Ska vi leka?', '🤸']] },
+  { id: 'fx-vanner', w: SLOTT, name: 'Kompisar', emoji: '🧒', type: 'nvtext', n: 5, reward: '🎀',
+    intro: 'Kompisarnas namn börjar med stor bokstav. Håll Shift och skriv namnen!',
+    words: [['Ella', '👧'], ['Leo', '👦'], ['Maja', '👧'], ['Olle', '👦'], ['Saga', '👧'], ['Noah', '👦'], ['Alva', '👧'], ['Sam', '👦']] },
+  { id: 'fx-utrop', w: SLOTT, name: 'Hurra!', emoji: '❗', type: 'nvtext', n: 4, reward: '🎺',
+    intro: 'När man blir glad eller ropar sätter man ett utropstecken. Håll Shift och tryck på ettan!',
+    words: [['Hurra!', '🎉'], ['Titta!', '👀'], ['Så kul!', '😄'], ['Jag kan!', '💪'], ['Bra jobbat!', '👍'], ['Hej då!', '👋']] },
+]);
+
+// ---------- Siffervärlden ----------
+const SIFFER = world('Siffervärlden');
+if (SIFFER >= 0) beforeBoss('nv-sifferboss', [
+  { id: 'fx-telefon', w: SIFFER, name: 'Telefonen', emoji: '📞', type: 'nvtext', n: 4, reward: '📱',
+    intro: 'Vi ringer till mormor och morfar! Skriv telefonnumret, en siffra i taget.',
+    words: [['123 45', '📞', 'Ett två tre, fyra fem'], ['246 80', '☎️', 'Två fyra sex, åtta noll'], ['135 79', '📱', 'Ett tre fem, sju nio'],
+      ['567 89', '📞', 'Fem sex sju, åtta nio'], ['908 76', '☎️', 'Nio noll åtta, sju sex'], ['321 00', '📱', 'Tre två ett, noll noll']] },
+  { id: 'fx-rakna', w: SIFFER, name: 'Räkna djuren', emoji: '🐶', type: 'nvtext', n: 5, reward: '🐾',
+    intro: 'Räkna djuren och skriv hur många det är. Tio skrivs med en etta och en nolla.',
+    words: [['3', many('🐶', 3), 'Hur många hundar?'], ['5', many('🐱', 5), 'Hur många katter?'], ['7', many('🐥', 7), 'Hur många kycklingar?'],
+      ['2', many('🐴', 2), 'Hur många hästar?'], ['10', many('🐞', 10), 'Hur många nyckelpigor?'], ['8', many('🐟', 8), 'Hur många fiskar?'], ['4', many('🐸', 4), 'Hur många grodor?']] },
+  { id: 'fx-tio', w: SIFFER, name: 'Plus till tio', emoji: '🔟', type: 'nvtext', n: 5, reward: '🏅',
+    intro: 'Lägg ihop! Fem plus fem blir tio. Räkna och skriv svaret.',
+    words: [sum(5, 5), sum(6, 4), sum(7, 3), sum(2, 2), sum(4, 3), sum(8, 2), sum(1, 9), sum(3, 3)] },
+]);
+
+// ---------- Julvärlden ----------
+const JUL = world('Julvärlden');
+if (JUL >= 0) beforeBoss('nv-tomten', [
+  { id: 'fx-julfisk', w: JUL, open: true, name: 'Fånga julgodis', emoji: '🍬', type: 'fish', keys: 'julsnö', n: 12, speed: 66, sprites: ['🍬', '🍪', '⭐'], reward: '🍬',
+    intro: 'Julgodis simmar förbi! Skriv bokstaven så fångar Hugo godiset.' },
+  { id: 'fx-lucia', w: JUL, open: true, name: 'Lucia', emoji: '👑', type: 'word', n: 5, reward: '🕯️',
+    intro: 'Nu är det Lucia! Skriv orden om luciatåget.',
+    words: [['lucia', '👸'], ['ljus', '🕯️'], ['krona', '👑'], ['tåg', '🚂'], ['bulle', '🥯'], ['sång', '🎶'], ['stjärna', '⭐']] },
+]);
+
+// ---------- Sommarlovet ----------
+G.css(`
+#stage.w-sommar { --ground: #ffe8a3; background: linear-gradient(#74c0fc, #d0ebff 58%, #ffe8a3 58%); }
+.fx-sea { position: absolute; left: 0; right: 0; top: 40%; height: 22%; background: linear-gradient(#4dabf7, #1c7ed6); pointer-events: none; overflow: hidden; }
+.fx-wave { position: absolute; left: -60px; right: -60px; height: 18px; background: radial-gradient(circle at 15px -4px, transparent 14px, #fff 15px, transparent 17px) 0 0 / 30px 18px repeat-x; animation: fx-wave 3s linear infinite; opacity: .8; }
+.fx-wave.b { animation-duration: 5s; animation-direction: reverse; opacity: .5; }
+.fx-boat { position: absolute; top: calc(40% - 44px); font-size: 52px; pointer-events: none; animation: drift 40s linear infinite, bob 2.5s ease-in-out infinite; }
+@keyframes fx-wave { to { transform: translateX(30px); } }
+`);
+G.SCENES.sommar = (W, L) => {
+  const deco = (e, l, t, s, cls = '') => `<span class="deco ${cls}" style="left:${l}%;top:${t}%;font-size:${s}px">${e}</span>`;
+  return '<div class="sun"></div><div class="fx-sea">' +
+    [10, 40, 70].map((t, i) => `<div class="fx-wave${i % 2 ? ' b' : ''}" style="top:${t}%"></div>`).join('') +
+    '</div><span class="fx-boat">⛵</span>' + deco('🐦', 20, 10, 28, 'float') + deco('🏖️', 4, 70, 50, 'ground') +
+    deco('🏰', 86, 72, 44, 'ground') + deco('🐚', 60, 82, 26, 'ground') + deco('🍓', 36, 84, 24, 'ground');
+};
+const SOMMAR = G.addWorld({ name: 'Sommarlovet', emoji: '☀️', color: '#fff9db', bg: 'sommar', extra: true, music: {
+  bpm: 124, shift: 2, wave: 'triangle',
+  melody: ('C5 - E5 - G5 - E5 - A5 - G5 - E5 - - - F5 - A5 - G5 - E5 - D5 - - - - - - - ' +
+    'C5 - E5 - G5 - C6 - B5 - G5 - A5 - - - G5 - E5 - D5 - E5 - C5 - - - - - - - ').trim().split(' '),
+  bass: ['C3', 'C3', 'F2', 'G2', 'C3', 'C3', 'F2', 'G2'],
+  fifth: ['G3', 'G3', 'C3', 'D3', 'G3', 'G3', 'C3', 'D3'],
+} });
+[
+  { id: 'fx-strand', w: SOMMAR, open: true, name: 'Strandbollar', emoji: '🏖️', type: 'balloon', keys: 'solbad', n: 12, speed: 28, reward: '☀️',
+    intro: 'Hej Percy! Nu är det sommarlov! Solen skiner på stranden. Smäll ballongerna!' },
+  { id: 'fx-glass', w: SOMMAR, open: true, name: 'Glass och bad', emoji: '🍦', type: 'word', n: 6, reward: '🍦',
+    intro: 'Skriv sommarorden! Titta på bilden.',
+    words: [['glass', '🍦'], ['sol', '☀️'], ['bad', '🏊'], ['hav', '🌊'], ['sand', '🏖️'], ['båt', '⛵'], ['hink', '🪣'], ['snäcka', '🐚']] },
+  { id: 'fx-gubbar', w: SOMMAR, open: true, name: 'Jordgubbar', emoji: '🍓', type: 'feed', n: 5, reward: '🍓',
+    intro: 'Alla är sugna på sommarmat! Vad vill de ha?',
+    words: [['🧒', 'barnet', 'jordgubbe', '🍓'], ['🐦', 'måsen', 'bulle', '🥯'], ['🐢', 'sköldpaddan', 'sallad', '🥬'],
+      ['🐻', 'björnen', 'honung', '🍯'], ['🐱', 'katten', 'fisk', '🐟'], ['👵', 'mormor', 'glass', '🍦']] },
+  { id: 'fx-krabban', w: SOMMAR, open: true, name: 'Krabbans sandslott', emoji: '🦀', type: 'boss', n: 6, reward: '🦀',
+    boss: { pic: '🦀', meter: 'Byggt', fx: '🏰', lines: ['Klipp klipp!', 'Ett torn till!', 'Vad fint!'], end: 'Sandslottet är klart! Krabban dansar av glädje. Glad sommar!' },
+    intro: 'Krabban vill bygga ett stort sandslott. Skriv orden så hjälper du till!',
+    words: [['sand', '🏖️'], ['hink', '🪣'], ['spade', '🥄'], ['torn', '🏰'], ['vatten', '💧'], ['snäcka', '🐚'], ['flagga', '🚩'], ['sten', '🪨']] },
+].forEach(l => G.addLevel(l));
+}
+
+</script>
+<script>
 // spelsatt-a: Ordtåget, Saknad bokstav och Byggtornet.
 {
 const G = window.Game;
@@ -3162,6 +3863,194 @@ grown.insertBefore(btn, grown.querySelector('#reset'));
 grown.insertBefore(document.createTextNode(' '), grown.querySelector('#reset'));
 
 G.flytta = { parse, exportFile, load };
+}
+
+</script>
+<script>
+// Grafik: rikare kulisser, en äventyrskarta och saftigare återkoppling. Bara CSS, SCENES och krokar.
+{
+const G = window.Game;
+
+G.css(`
+/* ---------- Karta ---------- */
+#map h1 { text-shadow: 3px 3px 0 #ffd43b, 5px 5px 0 rgba(43, 45, 66, .15); }
+.world { position: relative; background: radial-gradient(rgba(255, 255, 255, .6) 2px, transparent 2.5px) 0 0 / 22px 22px, linear-gradient(rgba(255, 255, 255, .45), transparent 120px), var(--wc); animation: gx-in .45s ease-out backwards; }
+.world h2 { align-items: center; }
+.world h2 > span { background: #fff; border: 3px solid var(--ink); border-radius: 16px; padding: 2px 14px; box-shadow: 0 3px 0 var(--ink); transform: rotate(-1deg); }
+.world h2 small { background: rgba(255, 255, 255, .7); border-radius: 12px; padding: 0 10px; }
+.gx-bar { height: 12px; margin: 8px 2px 0; border: 2px solid var(--ink); border-radius: 8px; background: rgba(255, 255, 255, .8); overflow: hidden; }
+.gx-bar i { display: block; height: 100%; background: repeating-linear-gradient(45deg, #ffd43b 0 10px, #fab005 10px 20px); border-right: 2px solid var(--ink); }
+.gx-bar i[style="width:0%"] { border: 0; }
+.grid { gap: 14px 18px; }
+.lvl { background: linear-gradient(#fff 55%, #f1f3f5); box-shadow: 0 5px 0 var(--ink), inset 0 3px 0 #fff; transition: transform .15s, box-shadow .15s; }
+.lvl .e { transition: transform .2s; }
+.lvl:hover:not(:disabled) { transform: translateY(-5px) rotate(-1.5deg); box-shadow: 0 10px 0 var(--ink), inset 0 3px 0 #fff; }
+.lvl:hover:not(:disabled) .e { transform: scale(1.18) rotate(6deg); }
+.lvl:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 1px 0 var(--ink); transition-duration: .05s; }
+.lvl::after { content: ""; position: absolute; left: calc(100% + 3px); top: 50%; width: 18px; border-top: 5px dotted rgba(43, 45, 66, .3); pointer-events: none; }
+.lvl:last-child::after, .lvl.gx-end::after { display: none; }
+.lvl.gx-done::after { border-top-color: #f08c00; }
+.lvl.gx-done { background: linear-gradient(#fff 45%, #fff3bf); }
+.lvl.boss.gx-done { background: linear-gradient(#ffe3e3 45%, #fff3bf); }
+.lvl.gx-3 .s { text-shadow: 0 0 6px #ffd43b, 0 0 2px #fab005; }
+.lvl.gx-3 .e { filter: drop-shadow(0 0 6px rgba(250, 176, 5, .7)); }
+.lvl:disabled { opacity: .5; filter: grayscale(.75); border-style: dashed; box-shadow: 0 3px 0 rgba(43, 45, 66, .35); background: #f8f9fa; }
+.lvl.next { background: linear-gradient(#fff9db, #ffec99); animation: gx-glow 1.1s ease-in-out infinite alternate; z-index: 1; }
+.lvl.fresh { animation: unlock .9s ease-out, gx-glow 1.1s 1s ease-in-out infinite alternate; }
+.lvl.next .e::before { content: "👇"; position: absolute; left: 50%; top: -34px; margin-left: -14px; font-size: 28px; animation: bob 1s ease-in-out infinite; }
+.lvl.fresh .e::before { left: 30%; }
+
+/* ---------- Kulisser ---------- */
+#stage { box-shadow: inset 0 4px 0 rgba(255, 255, 255, .45), inset 0 -30px 50px -30px rgba(0, 0, 0, .18); }
+.gx { position: absolute; pointer-events: none; }
+.gx-rays { right: calc(7% - 48px); top: -34px; width: 160px; height: 160px; border-radius: 50%; background: repeating-conic-gradient(rgba(255, 212, 59, .5) 0 9deg, transparent 9deg 30deg); -webkit-mask: radial-gradient(circle, #000 25%, transparent 70%); mask: radial-gradient(circle, #000 25%, transparent 70%); animation: spin 40s linear infinite; }
+.gx-hill { bottom: -50px; height: calc(30% + 60px); border-radius: 50%; border-top: 3px solid rgba(43, 45, 66, .35); }
+.gx-sway { transform-origin: 50% 100%; animation: gx-sway 3.5s ease-in-out infinite alternate; }
+.gx-walk { animation: gx-walk 9s ease-in-out infinite alternate; }
+
+#stage.w-paper { background: linear-gradient(90deg, transparent 46px, rgba(255, 107, 107, .5) 46px 49px, transparent 49px), repeating-linear-gradient(transparent 0 33px, rgba(116, 192, 252, .3) 33px 35px), linear-gradient(#cfeaff, #fffdf5 85%); }
+.gx-rainbow { right: 4%; bottom: 30px; height: min(110px, 40%); aspect-ratio: 2; border-radius: 999px 999px 0 0; opacity: .5; background: radial-gradient(circle at 50% 100%, transparent 52%, #b197fc 52% 60%, #74c0fc 60% 68%, #8ce99a 68% 76%, #ffe066 76% 84%, #ffa94d 84% 92%, #ff8fab 92% 99%, transparent 99%); }
+.gx-plane { top: 22%; left: 0; font-size: 30px; animation: gx-fly 26s linear infinite; }
+
+#stage.w-sea { background: linear-gradient(#4dabf7, #1c7ed6 60%, #1864ab); }
+.gx-light { inset: -10% -20% 30%; background: repeating-linear-gradient(100deg, transparent 0 50px, rgba(255, 255, 255, .16) 50px 80px, transparent 80px 150px); -webkit-mask: linear-gradient(#000, transparent); mask: linear-gradient(#000, transparent); animation: gx-light 9s ease-in-out infinite alternate; }
+.gx-surface { top: 0; left: -40px; right: -40px; height: 12px; background: radial-gradient(circle at 50% 0, rgba(255, 255, 255, .55) 9px, transparent 10px) 0 0 / 40px 12px repeat-x; animation: gx-wave 3s linear infinite; }
+.gx-weed { bottom: 14px; width: 16px; border: 3px solid var(--ink); border-radius: 50% 50% 6px 6px / 22% 22% 6px 6px; background: linear-gradient(90deg, #2b8a3e, #51cf66); }
+
+#stage.w-kitchen { background: linear-gradient(rgba(255, 255, 255, 0) 55%, rgba(217, 160, 102, .3)), repeating-conic-gradient(#fff4e6 0 25%, #ffe8cc 0 50%) 0 0 / 56px 56px; }
+.gx-bunting { top: 0; left: 0; right: 0; height: 24px; background: repeating-linear-gradient(90deg, #ff8fab 0 40px, #ffe066 40px 80px, #74c0fc 80px 120px, #8ce99a 120px 160px); -webkit-mask: conic-gradient(from -40deg at 50% 100%, #000 0 80deg, transparent 0) 0 0 / 40px 24px repeat-x; mask: conic-gradient(from -40deg at 50% 100%, #000 0 80deg, transparent 0) 0 0 / 40px 24px repeat-x; }
+.gx-window { right: 16%; top: 34px; width: 110px; height: 78px; border: 3px solid var(--ink); border-radius: 10px; background: linear-gradient(#74c0fc, #d0ebff); box-shadow: inset 0 0 0 5px #fff; overflow: hidden; }
+.gx-window::before, .gx-window::after { content: ""; position: absolute; background: #fff; }
+.gx-window::before { left: 50%; top: 0; bottom: 0; width: 5px; margin-left: -2px; }
+.gx-window::after { top: 50%; left: 0; right: 0; height: 5px; margin-top: -2px; }
+.gx-window .cloud { transform: scale(.4); top: 30px; }
+.gx-steam { width: 12px; height: 12px; border-radius: 50%; background: rgba(255, 255, 255, .9); border: 2px solid rgba(43, 45, 66, .2); animation: gx-steam 2.6s ease-out infinite; }
+
+#stage.w-garden { background: linear-gradient(#74c0fc, #d0ebff 55%, #e6fcf5 80%); }
+.gx-flutter { animation: gx-flutter 14s ease-in-out infinite; }
+
+#stage.w-space { background: radial-gradient(ellipse at 25% 35%, rgba(204, 93, 232, .35), transparent 45%), radial-gradient(ellipse at 75% 60%, rgba(77, 171, 247, .3), transparent 45%), linear-gradient(#0b1030, #2b1b5e 70%, #43307a); }
+.gx-stars { top: 0; bottom: 0; left: -90px; right: 0; background: radial-gradient(circle, #fff 1.2px, transparent 2px) 0 0 / 90px 90px, radial-gradient(circle, #ffe066 1px, transparent 2px) 41px 57px / 90px 90px, radial-gradient(circle, #fff 1px, transparent 1.6px) 63px 21px / 90px 90px; animation: gx-drift 40s linear infinite; }
+.gx-stars.far { opacity: .55; background-size: 60px 60px; left: -60px; animation: gx-drift2 70s linear infinite, gx-tw 3s ease-in-out infinite alternate; }
+.gx-planet { right: 7%; bottom: 52px; width: 90px; height: 90px; border-radius: 50%; border: 3px solid var(--ink); background: radial-gradient(circle at 35% 30%, #ffc9c9, #f783ac 45%, #ae3ec9); animation: bob 5s ease-in-out infinite; }
+.gx-planet::before { content: ""; position: absolute; left: -32px; right: -32px; top: 34px; height: 18px; border: 4px solid #ffd43b; border-radius: 50%; transform: rotate(-14deg); }
+.gx-planet i { position: absolute; border-radius: 50%; background: rgba(134, 46, 156, .35); }
+.gx-shoot { top: 12%; left: 20%; width: 110px; height: 3px; border-radius: 3px; background: linear-gradient(90deg, transparent, #fff); transform: rotate(18deg); opacity: 0; animation: gx-shoot 8s ease-in 2s infinite; }
+
+.gx-aurora { left: -10%; right: -10%; top: 4%; height: 45%; background: linear-gradient(100deg, transparent 10%, rgba(99, 230, 190, .35) 30%, rgba(177, 151, 252, .35) 55%, rgba(99, 230, 190, .3) 75%, transparent 90%); border-radius: 50%; -webkit-mask: linear-gradient(transparent, #000 40%, transparent); mask: linear-gradient(transparent, #000 40%, transparent); animation: gx-aurora 10s ease-in-out infinite alternate; }
+.gx-shape { border: 4px solid; opacity: .45; animation: bob 4s ease-in-out infinite; }
+
+/* ---------- Hugo, tangenter, kombo ---------- */
+#buddy .fish { animation: gx-idle 3.2s ease-in-out infinite; }
+#buddy .fish.yay { animation: hop .5s, gx-idle 3.2s ease-in-out infinite; }
+#buddy .fish.oops { animation: shake .4s, gx-idle 3.2s ease-in-out infinite; }
+.key { transition: transform .08s, box-shadow .08s, opacity .2s; }
+.key.press { transform: translateY(3px) scale(.92); }
+.key.press::before { content: ""; position: absolute; inset: -4px; border-radius: 13px; border: 3px solid #ffd43b; animation: gx-ring .22s ease-out forwards; pointer-events: none; }
+.key.bad::before { border-color: #ff6b6b; }
+#streak { padding: 2px 14px; border: 3px solid var(--ink); border-radius: 18px; background: linear-gradient(#fff9db, #ffd43b); box-shadow: 0 4px 0 var(--ink); text-shadow: none; }
+#stage.gx-hot { animation: gx-hot .8s ease-out; }
+#stage.gx-hot.gx-big { animation: gx-hot .8s ease-out, gx-bounce .5s ease-out; }
+
+/* ---------- Klar ---------- */
+#done::before { content: ""; position: absolute; left: 50%; top: 42%; width: 1000px; height: 1000px; margin: -500px 0 0 -500px; z-index: -1; border-radius: 50%; background: repeating-conic-gradient(rgba(255, 212, 59, .2) 0 10deg, transparent 10deg 22.5deg); -webkit-mask: radial-gradient(circle, #000 15%, transparent 60%); mask: radial-gradient(circle, #000 15%, transparent 60%); animation: spin 40s linear infinite; pointer-events: none; }
+#praise { animation: gx-pop .6s backwards; }
+#stars span { animation-name: gx-star; animation-duration: .7s; animation-timing-function: cubic-bezier(.3, 1.6, .5, 1); }
+#stars span:not(.off) { filter: drop-shadow(0 0 12px rgba(255, 212, 59, .9)); }
+#sticker > span:not([class]) { width: 1.6em; height: 1.6em; line-height: 1.6em; margin: 8px auto 0; font-size: 58px; border-radius: 50%; background: #fff; border: 4px solid var(--ink); box-shadow: 0 6px 0 var(--ink), inset 0 0 0 6px #fff3bf; animation: gx-pop .8s 1s backwards, gx-wobble 2.6s 1.8s ease-in-out infinite; }
+
+@keyframes gx-in { from { opacity: 0; transform: translateY(16px); } }
+@keyframes gx-glow { from { box-shadow: 0 5px 0 var(--ink), 0 0 0 0 rgba(255, 212, 59, .9); } to { box-shadow: 0 5px 0 var(--ink), 0 0 0 9px rgba(255, 212, 59, .9), 0 0 26px 10px rgba(255, 212, 59, .5); } }
+@keyframes gx-sway { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
+@keyframes gx-walk { from { transform: translateX(-30px); } to { transform: translateX(30px); } }
+@keyframes gx-fly { 0% { transform: translate(-60px, 0) rotate(4deg); } 25% { transform: translate(25vw, -14px) rotate(-3deg); } 50% { transform: translate(50vw, 10px) rotate(5deg); } 75% { transform: translate(75vw, -8px) rotate(-2deg); } 100% { transform: translate(105vw, 0) rotate(4deg); } }
+@keyframes gx-light { from { transform: translateX(-30px) skewX(-5deg); opacity: .7; } to { transform: translateX(30px) skewX(5deg); opacity: 1; } }
+@keyframes gx-wave { to { transform: translateX(40px); } }
+@keyframes gx-steam { 0% { transform: translate(0, 0) scale(.5); opacity: 0; } 30% { opacity: .9; } 100% { transform: translate(8px, -40px) scale(1.4); opacity: 0; } }
+@keyframes gx-flutter { 0%, 100% { transform: translate(0, 0) rotate(-8deg); } 25% { transform: translate(120px, -30px) rotate(8deg); } 50% { transform: translate(240px, 10px) rotate(-6deg); } 75% { transform: translate(110px, 30px) rotate(10deg); } }
+@keyframes gx-drift { to { transform: translateX(90px); } }
+@keyframes gx-drift2 { to { transform: translateX(60px); } }
+@keyframes gx-tw { from { opacity: .25; } to { opacity: .7; } }
+@keyframes gx-shoot { 0%, 88% { opacity: 0; transform: rotate(18deg) translateX(0); } 90% { opacity: 1; } 100% { opacity: 0; transform: rotate(18deg) translateX(420px); } }
+@keyframes gx-aurora { from { transform: translateX(-4%) skewY(-3deg); opacity: .6; } to { transform: translateX(4%) skewY(3deg); opacity: 1; } }
+@keyframes gx-idle { 0%, 100% { translate: 0 0; rotate: 0deg; } 50% { translate: 0 -7px; rotate: -4deg; } }
+@keyframes gx-ring { from { transform: scale(.85); opacity: 1; } to { transform: scale(1.25); opacity: 0; } }
+@keyframes gx-hot { 0% { box-shadow: inset 0 0 0 0 rgba(255, 212, 59, 0); } 30% { box-shadow: inset 0 0 0 8px #ffd43b, inset 0 0 60px 10px rgba(255, 212, 59, .6); } 100% { box-shadow: inset 0 0 0 0 rgba(255, 212, 59, 0); } }
+@keyframes gx-bounce { 30% { transform: translateY(-6px); } 60% { transform: translateY(3px); } }
+@keyframes gx-pop { 0% { transform: scale(0) rotate(-20deg); } 60% { transform: scale(1.25) rotate(8deg); } 100% { transform: none; } }
+@keyframes gx-star { 0% { transform: scale(0) rotate(-180deg); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@keyframes gx-wobble { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg) scale(1.05); } }
+@media (prefers-reduced-motion: reduce) { .lvl, .key, .lvl .e { transition: none; } .lvl:hover:not(:disabled), .lvl:hover:not(:disabled) .e { transform: none; } }
+`);
+
+// ---------- Kulisser ----------
+const at = (cls, style, html = '') => `<div class="gx ${cls}" style="${style}">${html}</div>`;
+const deco = (e, l, t, s, cls = '') => `<span class="deco ${cls}" style="left:${l}%;top:${t}%;font-size:${s}px">${e}</span>`;
+const clouds = (list = [[10, 44, 0], [30, 60, -22], [52, 50, -40]]) =>
+  list.map(([top, dur, delay]) => `<div class="cloud" style="top:${top}%;animation-duration:${dur}s;animation-delay:${delay}s"></div>`).join('');
+const sun = '<div class="gx gx-rays"></div><div class="sun"></div>';
+const hill = (left, width, color) => at('gx-hill', `left:${left}%;width:${width}%;background:${color}`);
+const weed = (left, h, delay) => at('gx-weed gx-sway', `left:${left}%;height:${h}px;animation-delay:${delay}s`);
+const bubbles = [...Array(7)].map((_, i) => `<span class="bub" style="left:${10 + i * 13}%;width:${8 + i % 3 * 6}px;height:${8 + i % 3 * 6}px;animation-duration:${6 + i % 4 * 2}s;animation-delay:${-i * 1.4}s"></span>`).join('');
+
+Object.assign(G.SCENES, {
+  paper: sun + clouds() + hill(-8, 50, '#d3f9d8') + hill(55, 55, '#c3fae8') + at('gx-rainbow', '') +
+    at('gx-plane', '', '✈️') + deco('⭐', 14, 14, 22, 'tw') + deco('🖍️', 92, 74, 34, 'ground') + deco('🌷', 3, 72, 34, 'ground gx-sway'),
+  sea: at('gx-light', '') + at('gx-surface', '') + bubbles + hill(-10, 40, '#f2cc8f') + hill(70, 45, '#f2cc8f') +
+    weed(2, 110, 0) + weed(4.5, 80, -1.2) + weed(90, 120, -.6) + weed(93, 90, -2) + weed(62, 60, -1.6) +
+    deco('🪸', 30, 76, 36, 'ground') + deco('🐚', 80, 80, 28, 'ground') + deco('🦀', 50, 80, 30, 'ground gx-walk') + deco('⭐', 72, 82, 22, 'ground'),
+  kitchen: at('gx-bunting', '') + '<div class="shelf" style="right:auto;width:46%"></div>' +
+    deco('🫖', 8, 6, 50) + [0, -.9, -1.8].map((d, i) => at('gx-steam', `left:calc(8% + ${12 + i * 10}px);top:12px;animation-delay:${d}s`)).join('') +
+    deco('🍯', 24, 9, 38) + deco('🥫', 35, 9, 36) + at('gx-window', '', clouds([[30, 14, 0]])) + deco('🕰️', 90, 8, 42) +
+    deco('🍽️', 4, 78, 34, 'ground') + deco('🥄', 90, 80, 30, 'ground') + deco('🧁', 80, 76, 30, 'ground'),
+  garden: sun + clouds() + hill(-12, 60, '#8ce99a') + hill(50, 65, '#69db7c') + deco('🌳', 12, 46, 70) + deco('🌳', 76, 44, 56) +
+    deco('🦋', 30, 18, 30, 'gx-flutter') + deco('🐝', 60, 30, 22, 'float') +
+    deco('🌷', 4, 74, 40, 'ground gx-sway') + deco('🌼', 86, 76, 36, 'ground gx-sway') + deco('🌻', 94, 60, 56, 'ground gx-sway') + deco('🍄', 70, 80, 28, 'ground'),
+  space: at('gx-stars far', '') + at('gx-stars', '') + at('gx-shoot', '') +
+    at('gx-planet', '', '<i style="left:20px;top:16px;width:14px;height:14px"></i><i style="left:52px;top:52px;width:20px;height:20px"></i>') +
+    deco('🌙', 84, 8, 44, 'float') + deco('🛸', 50, 4, 34, 'float') + deco('🚀', 70, 30, 30, 'float') + deco('🧸', 76, 78, 30, 'ground'),
+});
+
+// Slottet, Siffervärlden och Julvärlden: lägg till lager bakom det befintliga.
+const wrap = (bg, extra) => {
+  const old = G.SCENES[bg]; if (old == null) return;
+  G.SCENES[bg] = (W, L) => extra + (typeof old === 'function' ? old(W, L) : old);
+};
+G.on('ready', () => {
+  wrap('castle', '<div class="gx gx-rays"></div>' + clouds([[14, 50, -10], [40, 64, -36]]) + hill(-10, 45, '#d3f9d8') + hill(30, 50, '#c0eb75'));
+  wrap('snow', at('gx-aurora', '') + hill(-10, 50, '#e7f5ff') + hill(60, 50, '#dbe4ff'));
+  wrap('numbers', [['#ff8fab', 18, 30, 40, '50%'], ['#74c0fc', 72, 34, 46, '8px'], ['#8ce99a', 48, 50, 34, '50%']]
+    .map(([c, l, t, s, r], i) => at('gx-shape', `left:${l}%;top:${t}%;width:${s}px;height:${s}px;border-color:${c};border-radius:${r};animation-delay:${-i * 1.3}s`)).join(''));
+});
+
+// ---------- Karta ----------
+const markRows = () => document.querySelectorAll('#levels .grid').forEach(g => {
+  const cards = [...g.children];
+  cards.forEach((b, j) => b.classList.toggle('gx-end', !!cards[j + 1] && cards[j + 1].offsetTop !== b.offsetTop));
+});
+G.on('map', () => {
+  document.querySelectorAll('#levels .lvl').forEach(b => {
+    const st = G.save.stars[G.LEVELS[+b.dataset.i]?.id] || 0;
+    b.classList.toggle('gx-done', st > 0); b.classList.toggle('gx-3', st === 3);
+  });
+  document.querySelectorAll('#levels .world').forEach((w, j) => {
+    w.style.animationDelay = Math.min(j, 6) * .06 + 's';
+    const cards = [...w.querySelectorAll('.lvl')], got = cards.reduce((s, b) => s + (G.save.stars[G.LEVELS[+b.dataset.i]?.id] || 0), 0);
+    const h2 = w.querySelector('h2');
+    if (h2 && cards.length) h2.insertAdjacentHTML('afterend', `<div class="gx-bar"><i style="width:${Math.round(got / (cards.length * 3) * 100)}%"></i></div>`);
+  });
+  markRows();
+});
+let rowTimer = 0;
+addEventListener('resize', () => { clearTimeout(rowTimer); rowTimer = setTimeout(() => G.screen === 'map' && markRows(), 150); });
+
+// ---------- Kombo ----------
+G.on('press', ({ ok }) => {
+  const S = G.S;
+  if (!ok || !S || ![3, 5, 10, 15, 20].includes(S.combo)) return;
+  G.stage.classList.toggle('gx-big', S.combo >= 10);
+  G.restart(G.stage, 'gx-hot');
+});
 }
 
 </script>
