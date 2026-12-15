@@ -789,7 +789,7 @@ function burst(x, y, n = 10, bits = ['⭐', '✨', '🎉', '💥', '🌟']) {
 // Ballonger och fiskar
 function spawn(now) {
   const L = S.L, ch = S.queue[S.spawned++], el = document.createElement('div');
-  const m = { el, ch, pos: L.type === 'fish' ? -10 : -140, v: L.speed, t: Math.random() * 6 };
+  const m = { el, ch, pos: L.type === 'fish' ? -10 : -70, v: L.speed, t: Math.random() * 6 };
   if (L.type === 'balloon') {
     let tries = 0; do { m.x = 22 + Math.random() * 66; } while (S.movers.some(b => Math.abs(b.x - m.x) < 22) && ++tries < 30);
     el.className = 'balloon'; el.style.left = m.x + '%';
@@ -829,6 +829,11 @@ function hitMover(m) {
 
 let last = performance.now();
 function loop(t) {
+  requestAnimationFrame(loop);
+  // Ett fel i en enskild bildruta får inte stoppa alla framtida animationer.
+  try { frame(t); } catch (e) { console.error('Fel i spelloopen', e); }
+}
+function frame(t) {
   const dt = Math.min(.05, (t - last) / 1000); last = t;
   if (S && screen === 'play' && !S.lock && MODE[S.L.type] && MODE[S.L.type].tick) MODE[S.L.type].tick(dt, t, S);
   if (S && screen === 'play' && MOVERS.includes(S.L.type) && !S.lock) {
@@ -840,12 +845,11 @@ function loop(t) {
         if (m.pos > Wd + 120) m.pos = -10;
         m.el.style.transform = `translate(${Wd - m.pos}px, ${Math.sin(m.t * 2) * 10}px)`;
       } else {
-        if (m.pos > H + 20) m.pos = -140;
+        if (m.pos > H + 20) m.pos = -70;
         m.el.style.transform = `translate(${Math.sin(m.t * 1.4) * 14}px, ${-m.pos}px) rotate(${Math.sin(m.t * 1.4 + 1) * 5}deg)`;
       }
     }
   }
-  requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
 
@@ -1172,7 +1176,7 @@ G.MODE.nvballong = {
   tick(dt, t, S) {
     const L = S.L, H = G.stage.clientHeight;
     if (S.movers.length < (L.many || 1) && S.spawned < S.total && t - S.lastSpawn > (S.spawned ? 900 : 1800)) {
-      const ch = S.queue[S.spawned++], el = document.createElement('div'), m = { el, ch, pos: -140, v: L.speed, t: Math.random() * 6 };
+      const ch = S.queue[S.spawned++], el = document.createElement('div'), m = { el, ch, pos: -70, v: L.speed, t: Math.random() * 6 };
       let tries = 0; do { m.x = 22 + Math.random() * 66; } while (S.movers.some(b => Math.abs(b.x - m.x) < 22) && ++tries < 30);
       el.className = 'balloon'; el.style.left = m.x + '%';
       el.innerHTML = `<div class="body" style="background:${G.COLORS[S.spawned % G.COLORS.length]}">${ch}</div>`;
@@ -1182,7 +1186,7 @@ G.MODE.nvballong = {
     }
     for (const m of S.movers) {
       m.pos += m.v * dt; m.t += dt;
-      if (m.pos > H + 20) m.pos = -140;
+      if (m.pos > H + 20) m.pos = -70;
       m.el.style.transform = `translate(${Math.sin(m.t * 1.4) * 14}px, ${-m.pos}px) rotate(${Math.sin(m.t * 1.4 + 1) * 5}deg)`;
     }
   },
